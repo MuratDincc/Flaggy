@@ -1,0 +1,81 @@
+site_name: Flaggy
+site_description: A lightweight, database-agnostic feature flag management library for .NET with built-in UI dashboard
+site_author: Murat Dinç
+repo_url: https://github.com/MuratDincc/Flaggy
+edit_uri: edit/master/docs/
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - search.share
+    - toc.integrate
+    - content.tabs.link
+    - content.code.annotate
+    - content.code.copy
+    - content.tooltips
+    - content.action.edit
+
+markdown_extensions:
+  - admonition
+  - codehilite
+  - footnotes
+  - meta
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex
+  - pymdownx.betterem:
+      smart_enable: all
+  - pymdownx.caret
+  - pymdownx.critic
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:materialx.emoji.twemoji
+      emoji_generator: !!python/name:materialx.emoji.to_svg
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.superfences
+  - pymdownx.tabbed
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+nav:
+  - Home: index.md
+  - Getting Started:
+    - Introduction: getting-started/introduction.md
+    - Installation: getting-started/installation.md
+    - Basic Usage: getting-started/basic-usage.md
+  - Features:
+    - Providers: features/providers.md
+    - Caching: features/caching.md
+    - Dashboard: features/dashboard.md
+    - User Management: features/user-management.md
+    - Auto Migration: features/auto-migration.md
+    - Flag Values: features/flag-values.md
+    - Programmatic API: features/programmatic-api.md
+  - Examples:
+    - Basic Examples: examples/basic-examples.md
+  - API Reference:
+    - Feature Flag Service: api-reference/feature-flag-service.md
+    - Feature Flag Provider: api-reference/feature-flag-provider.md
+    - Extensions: api-reference/extensions.md
+    - Models: api-reference/models.md
+  - Advanced Topics:
+    - Best Practices: advanced-topics/best-practices.md
+    - Testing: advanced-topics/testing.md
+    - Integration: advanced-topics/integration.md
+    - Performance: advanced-topics/performance.md
+    - Custom Providers: advanced-topics/custom-providers.md
+  - Guides:
+    - Deployment: guides/deployment.md
+    - Migration: guides/migration.md
+    - Security: guides/security.md 

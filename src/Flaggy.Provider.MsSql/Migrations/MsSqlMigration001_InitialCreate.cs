@@ -1,0 +1,65 @@
+using System.Data;
+using Dapper;
+using Flaggy.Migrations;
+using Flaggy.Services;
+
+namespace Flaggy.Provider.MsSql.Migrations;
+
+public class MsSqlMigration001_InitialCreate : IMigration
+{
+    private readonly string _tableName;
+
+    public MsSqlMigration001_InitialCreate(string tableName = "feature_flags")
+    {
+        _tableName = tableName;
+    }
+
+    public int Version => 1;
+    public string Description => "Initial database setup - create feature_flags and users tables";
+
+    public async Task UpAsync(IDbConnection connection, CancellationToken cancellationToken = default)
+    {
+        // Create feature_flags table
+        var createFlagsTableSql = $@"IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[{_tableName}]') AND type in (N'U'))
+        BEGIN
+            CREATE TABLE [{_tableName}] (
+                [Key] NVARCHAR(255) PRIMARY KEY,
+                IsEnabled BIT NOT NULL DEFAULT 0,
+                [Value] NVARCHAR(MAX) NULL,
+                Description NVARCHAR(MAX) NULL,
+                CreatedAt DATETIME2 NULL,
+                UpdatedAt DATETIME2 NULL
+            )
+        END";
+        await connection.ExecuteAsync(createFlagsTableSql);
+
+        // Create users table
+        using var command = connection.CreateCommand();
+        command.CommandText = @"
+            IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[users]') AND type in (N'U'))
+            BEGIN
+                CREATE TABLE [users] (
+                    Username NVARCHAR(255) PRIMARY KEY,
+                    PasswordHash NVARCHAR(500) NOT NULL,
+                    Email NVARCHAR(255) NULL,
+                    CreatedAt DATETIME2 NULL,
+                    UpdatedAt DATETIME2 NULL
+                )
+            END;
+
+            -- Insert default admin user only if users table is empty
+            IF NOT EXISTS (SELECT 1 FROM [users])
+            BEGIN
+                INSERT INTO [users] (Username, PasswordHash, Email, CreatedAt, UpdatedAt)
+                VALUES ('admin', @PasswordHash, NULL, GETUTCDATE(), GETUTCDATE())
+            END
+        ";
+
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = "@PasswordHash";
+        parameter.Value = PasswordHasher.HashPassword("admin");
+        command.Parameters.Add(parameter);
+
+        await Task.Run(() => command.ExecuteNonQuery(), cancellationToken);
+    }
+}

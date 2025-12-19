@@ -1,0 +1,431 @@
+using System.Linq;
+using Flaggy.Abstractions;
+using Flaggy.Caching;
+using Flaggy.Enums;
+using Flaggy.Providers;
+using Flaggy.Services;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
+using StackExchange.Redis;
+
+namespace Flaggy.Extensions;
+
+public static class ServiceCollectionExtensions
+{
+    public static IServiceCollection AddFlaggy(
+        this IServiceCollection services,
+        Action<FlaggyOptions> configure)
+    {
+        var options = new FlaggyOptions();
+        configure(options);
+
+        // Auto-create providers based on DatabaseProvider if not manually set
+        if (options.Provider == null && options.DatabaseProvider.HasValue)
+        {
+            CreateProvidersFromDatabaseType(options);
+        }
+
+        if (options.Provider == null)
+        {
+            throw new InvalidOperationException(
+                "Feature flag provider must be configured. Use UseInMemory(), UsePostgreSQL(), UseMySQL(), or UseMsSql() in the configuration.");
+        }
+
+        // Register provider
+        services.AddSingleton(options.Provider);
+
+        // Register user provider (default to InMemoryUserProvider if not specified)
+        if (options.UserProvider != null)
+        {
+            services.AddSingleton(options.UserProvider);
+        }
+        else
+        {
+            services.AddSingleton<IUserProvider>(new InMemoryUserProvider());
+        }
+
+        // Register cache based on CachingProvider option
+        if (options.Cache != null)
+        {
+            services.AddSingleton(options.Cache);
+        }
+        else if (options.CachingProvider.HasValue)
+        {
+            RegisterCacheProvider(services, options);
+        }
+        else
+        {
+            // Default: Use IMemoryCache
+            services.AddMemoryCache();
+            services.AddSingleton<IFeatureFlagCache>(sp =>
+            {
+                var memoryCache = sp.GetRequiredService<IMemoryCache>();
+                return new MemoryCacheFeatureFlagCache(memoryCache, options.CacheExpiration);
+            });
+        }
+
+        // Register service
+        services.AddSingleton<IFeatureFlagService>(sp =>
+        {
+            var provider = sp.GetRequiredService<IFeatureFlagProvider>();
+            var cache = sp.GetRequiredService<IFeatureFlagCache>();
+            var logger = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<FeatureFlagService>>();
+            return new FeatureFlagService(provider, cache, logger, options.CacheExpiration);
+        });
+
+        return services;
+    }
+
+    private static void CreateProvidersFromDatabaseType(FlaggyOptions options)
+    {
+        switch (options.DatabaseProvider)
+        {
+            case Enums.DatabaseProvider.InMemory:
+                // Already handled in UseInMemory()
+                break;
+
+            case Enums.DatabaseProvider.PostgreSQL:
+                CreatePostgreSqlProviders(options);
+                break;
+
+            case Enums.DatabaseProvider.MySQL:
+                CreateMySqlProviders(options);
+                break;
+
+            case Enums.DatabaseProvider.MsSql:
+                CreateMsSqlProviders(options);
+                break;
+        }
+    }
+
+    private static void CreatePostgreSqlProviders(FlaggyOptions options)
+    {
+        try
+        {
+            var assembly = System.Reflection.Assembly.Load("Flaggy.Provider.PostgreSQL");
+            var providerType = assembly.GetType("Flaggy.Provider.PostgreSQL.PostgreSqlFeatureFlagProvider");
+            var userProviderType = assembly.GetType("Flaggy.Provider.PostgreSQL.PostgreSqlUserProvider");
+
+            if (providerType == null || userProviderType == null)
+                throw new InvalidOperationException("PostgreSQL provider types not found in assembly");
+
+            options.Provider = (IFeatureFlagProvider)Activator.CreateInstance(
+                providerType,
+                options.ConnectionString,
+                options.TableName,
+                options.AutoMigrate)!;
+
+            options.UserProvider = (IUserProvider)Activator.CreateInstance(
+                userProviderType,
+                options.ConnectionString,
+                options.UserTableName,
+                options.AutoMigrate)!;
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException(
+                "Failed to create PostgreSQL providers. Make sure you have installed the 'Flaggy.Provider.PostgreSQL' NuGet package.", ex);
+        }
+    }
+
+    private static void CreateMySqlProviders(FlaggyOptions options)
+    {
+        try
+        {
+            var assembly = System.Reflection.Assembly.Load("Flaggy.Provider.MySQL");
+            var providerType = assembly.GetType("Flaggy.Provider.MySQL.MySqlFeatureFlagProvider");
+            var userProviderType = assembly.GetType("Flaggy.Provider.MySQL.MySqlUserProvider");
+
+            if (providerType == null || userProviderType == null)
+                throw new InvalidOperationException("MySQL provider types not found in assembly");
+
+            options.Provider = (IFeatureFlagProvider)Activator.CreateInstance(
+                providerType,
+                options.ConnectionString,
+                options.TableName,
+                options.AutoMigrate)!;
+
+            options.UserProvider = (IUserProvider)Activator.CreateInstance(
+                userProviderType,
+                options.ConnectionString,
+                options.UserTableName,
+                options.AutoMigrate)!;
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException(
+                "Failed to create MySQL providers. Make sure you have installed the 'Flaggy.Provider.MySQL' NuGet package.", ex);
+        }
+    }
+
+    private static void CreateMsSqlProviders(FlaggyOptions options)
+    {
+        try
+        {
+            var assembly = System.Reflection.Assembly.Load("Flaggy.Provider.MsSql");
+            var providerType = assembly.GetType("Flaggy.Provider.MsSql.MsSqlFeatureFlagProvider");
+            var userProviderType = assembly.GetType("Flaggy.Provider.MsSql.MsSqlUserProvider");
+
+            if (providerType == null || userProviderType == null)
+                throw new InvalidOperationException("MsSql provider types not found in assembly");
+
+            options.Provider = (IFeatureFlagProvider)Activator.CreateInstance(
+                providerType,
+                options.ConnectionString,
+                options.TableName,
+                options.AutoMigrate)!;
+
+            options.UserProvider = (IUserProvider)Activator.CreateInstance(
+                userProviderType,
+                options.ConnectionString,
+                options.UserTableName,
+                options.AutoMigrate)!;
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException(
+                "Failed to create MsSql providers. Make sure you have installed the 'Flaggy.Provider.MsSql' NuGet package.", ex);
+        }
+    }
+
+    private static void RegisterCacheProvider(IServiceCollection services, FlaggyOptions options)
+    {
+        switch (options.CachingProvider)
+        {
+            case Enums.CachingProvider.Memory:
+                services.AddMemoryCache();
+                services.AddSingleton<IFeatureFlagCache>(sp =>
+                {
+                    var memoryCache = sp.GetRequiredService<IMemoryCache>();
+                    return new MemoryCacheFeatureFlagCache(memoryCache, options.CacheExpiration);
+                });
+                break;
+
+            case Enums.CachingProvider.Redis:
+                if (string.IsNullOrWhiteSpace(options.RedisConnectionString))
+                {
+                    throw new ArgumentException(
+                        "Redis connection string is required when using Redis caching provider. Use UseRedisCache() method.",
+                        nameof(options.RedisConnectionString));
+                }
+
+                try
+                {
+                    var connection = ConnectionMultiplexer.Connect(options.RedisConnectionString);
+                    services.AddSingleton<IConnectionMultiplexer>(connection);
+                    services.AddSingleton<IFeatureFlagCache>(sp =>
+                    {
+                        var conn = sp.GetRequiredService<IConnectionMultiplexer>();
+                        return new RedisCacheFeatureFlagCache(conn, options.CacheExpiration, options.RedisDatabase);
+                    });
+                }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException(
+                        $"Failed to create Redis connection. Connection string: '{options.RedisConnectionString}'. " +
+                        $"Error: {ex.Message}", ex);
+                }
+                break;
+        }
+    }
+
+    public static IServiceCollection AddFlaggy(
+        this IServiceCollection services,
+        IFeatureFlagProvider provider,
+        TimeSpan? cacheExpiration = null)
+    {
+        return services.AddFlaggy(options =>
+        {
+            options.Provider = provider;
+            options.CacheExpiration = cacheExpiration;
+        });
+    }
+
+    /// <summary>
+    /// Adds Flaggy with specified caching provider
+    /// </summary>
+    /// <param name="services">The service collection</param>
+    /// <param name="provider">The feature flag provider</param>
+    /// <param name="cachingProvider">The caching provider to use (Memory or Redis)</param>
+    /// <param name="cacheExpiration">Cache expiration time (default: 5 minutes)</param>
+    /// <param name="redisConnectionString">Redis connection string (required when cachingProvider is Redis)</param>
+    /// <param name="redisDatabase">Redis database number (default: 0)</param>
+    public static IServiceCollection AddFlaggy(
+        this IServiceCollection services,
+        IFeatureFlagProvider provider,
+        CachingProvider cachingProvider,
+        TimeSpan? cacheExpiration = null,
+        string? redisConnectionString = null,
+        int redisDatabase = 0)
+    {
+        if (provider == null)
+            throw new ArgumentNullException(nameof(provider));
+
+        // Register provider
+        services.AddSingleton(provider);
+
+        // Register cache based on provider type
+        switch (cachingProvider)
+        {
+            case CachingProvider.Memory:
+                services.AddMemoryCache();
+                services.AddSingleton<IFeatureFlagCache>(sp =>
+                {
+                    var memoryCache = sp.GetRequiredService<IMemoryCache>();
+                    return new MemoryCacheFeatureFlagCache(memoryCache, cacheExpiration);
+                });
+                break;
+
+            case CachingProvider.Redis:
+                if (string.IsNullOrWhiteSpace(redisConnectionString))
+                {
+                    throw new ArgumentException(
+                        "Redis connection string is required when using Redis caching provider",
+                        nameof(redisConnectionString));
+                }
+
+                try
+                {
+                    // Connect to Redis
+                    var connection = ConnectionMultiplexer.Connect(redisConnectionString);
+
+                    // Register the connection multiplexer
+                    services.AddSingleton<IConnectionMultiplexer>(connection);
+
+                    // Register Redis cache
+                    services.AddSingleton<IFeatureFlagCache>(sp =>
+                    {
+                        var conn = sp.GetRequiredService<IConnectionMultiplexer>();
+                        return new RedisCacheFeatureFlagCache(conn, cacheExpiration, redisDatabase);
+                    });
+                }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException(
+                        $"Failed to create Redis connection. Connection string: '{redisConnectionString}'. " +
+                        $"Error: {ex.Message}. " +
+                        $"Make sure Redis is running and the connection string format is correct. " +
+                        $"Supported formats: 'localhost:6379', 'localhost:6379,password=pass', " +
+                        $"'localhost:6379,user=username,password=pass'",
+                        ex);
+                }
+                break;
+
+            default:
+                throw new ArgumentOutOfRangeException(nameof(cachingProvider), cachingProvider, "Unknown caching provider");
+        }
+
+        // Register service
+        services.AddSingleton<IFeatureFlagService>(sp =>
+        {
+            var flagProvider = sp.GetRequiredService<IFeatureFlagProvider>();
+            var cache = sp.GetRequiredService<IFeatureFlagCache>();
+            var logger = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<FeatureFlagService>>();
+            return new FeatureFlagService(flagProvider, cache, logger, cacheExpiration);
+        });
+
+        return services;
+    }
+}
+
+public class FlaggyOptions
+{
+    public IFeatureFlagProvider? Provider { get; set; }
+    public IFeatureFlagCache? Cache { get; set; }
+    public IUserProvider? UserProvider { get; set; }
+    public TimeSpan? CacheExpiration { get; set; }
+    public CachingProvider? CachingProvider { get; set; }
+    public string? RedisConnectionString { get; set; }
+    public int RedisDatabase { get; set; } = 0;
+
+    // Database configuration
+    internal DatabaseProvider? DatabaseProvider { get; set; }
+    internal string? ConnectionString { get; set; }
+    internal string TableName { get; set; } = "feature_flags";
+    internal string UserTableName { get; set; } = "users";
+    internal bool AutoMigrate { get; set; } = true;
+
+    /// <summary>
+    /// Use in-memory storage for feature flags (recommended for development/testing only)
+    /// </summary>
+    public FlaggyOptions UseInMemory()
+    {
+        DatabaseProvider = Enums.DatabaseProvider.InMemory;
+        Provider = new InMemoryFeatureFlagProvider();
+        UserProvider = new InMemoryUserProvider();
+        return this;
+    }
+
+    /// <summary>
+    /// Use PostgreSQL database for feature flags
+    /// </summary>
+    public FlaggyOptions UsePostgreSQL(string connectionString, string tableName = "feature_flags", string userTableName = "users", bool autoMigrate = true)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new ArgumentNullException(nameof(connectionString));
+
+        DatabaseProvider = Enums.DatabaseProvider.PostgreSQL;
+        ConnectionString = connectionString;
+        TableName = tableName;
+        UserTableName = userTableName;
+        AutoMigrate = autoMigrate;
+        return this;
+    }
+
+    /// <summary>
+    /// Use MySQL database for feature flags
+    /// </summary>
+    public FlaggyOptions UseMySQL(string connectionString, string tableName = "feature_flags", string userTableName = "users", bool autoMigrate = true)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new ArgumentNullException(nameof(connectionString));
+
+        DatabaseProvider = Enums.DatabaseProvider.MySQL;
+        ConnectionString = connectionString;
+        TableName = tableName;
+        UserTableName = userTableName;
+        AutoMigrate = autoMigrate;
+        return this;
+    }
+
+    /// <summary>
+    /// Use Microsoft SQL Server database for feature flags
+    /// </summary>
+    public FlaggyOptions UseMsSql(string connectionString, string tableName = "feature_flags", string userTableName = "users", bool autoMigrate = true)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new ArgumentNullException(nameof(connectionString));
+
+        DatabaseProvider = Enums.DatabaseProvider.MsSql;
+        ConnectionString = connectionString;
+        TableName = tableName;
+        UserTableName = userTableName;
+        AutoMigrate = autoMigrate;
+        return this;
+    }
+
+    /// <summary>
+    /// Use Memory cache for feature flags
+    /// </summary>
+    public FlaggyOptions UseMemoryCache(TimeSpan? cacheExpiration = null)
+    {
+        CachingProvider = Enums.CachingProvider.Memory;
+        CacheExpiration = cacheExpiration;
+        return this;
+    }
+
+    /// <summary>
+    /// Use Redis cache for feature flags
+    /// </summary>
+    public FlaggyOptions UseRedisCache(string redisConnectionString, TimeSpan? cacheExpiration = null, int redisDatabase = 0)
+    {
+        if (string.IsNullOrWhiteSpace(redisConnectionString))
+            throw new ArgumentNullException(nameof(redisConnectionString));
+
+        CachingProvider = Enums.CachingProvider.Redis;
+        RedisConnectionString = redisConnectionString;
+        RedisDatabase = redisDatabase;
+        CacheExpiration = cacheExpiration;
+        return this;
+    }
+}

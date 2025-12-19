@@ -1,0 +1,96 @@
+name: Release Packages and Documentation
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test --configuration Release --no-build
+
+      - name: Create artifacts directory
+        run: mkdir -p ${{ github.workspace }}/artifacts
+
+      - name: Pack Flaggy (Core)
+        run: dotnet pack src/Flaggy/Flaggy.csproj --configuration Release --no-build --output ${{ github.workspace }}/artifacts
+
+      - name: Pack Flaggy.Provider.PostgreSQL
+        run: dotnet pack src/Flaggy.Provider.PostgreSQL/Flaggy.Provider.PostgreSQL.csproj --configuration Release --no-build --output ${{ github.workspace }}/artifacts
+
+      - name: Pack Flaggy.Provider.MySQL
+        run: dotnet pack src/Flaggy.Provider.MySQL/Flaggy.Provider.MySQL.csproj --configuration Release --no-build --output ${{ github.workspace }}/artifacts
+
+      - name: Pack Flaggy.Provider.MsSql
+        run: dotnet pack src/Flaggy.Provider.MsSql/Flaggy.Provider.MsSql.csproj --configuration Release --no-build --output ${{ github.workspace }}/artifacts
+
+      - name: List packages
+        run: ls -la ${{ github.workspace }}/artifacts
+
+      - name: Publish Flaggy to NuGet
+        run: |
+          NUGET_PACKAGE=$(ls ${{ github.workspace }}/artifacts/Flaggy.[0-9]*.nupkg | grep -v "Provider")
+          echo "Publishing package: $NUGET_PACKAGE"
+          dotnet nuget push "$NUGET_PACKAGE" --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Publish Flaggy.Provider.PostgreSQL to NuGet
+        run: |
+          NUGET_PACKAGE=$(ls ${{ github.workspace }}/artifacts/Flaggy.Provider.PostgreSQL.*.nupkg)
+          echo "Publishing package: $NUGET_PACKAGE"
+          dotnet nuget push "$NUGET_PACKAGE" --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Publish Flaggy.Provider.MySQL to NuGet
+        run: |
+          NUGET_PACKAGE=$(ls ${{ github.workspace }}/artifacts/Flaggy.Provider.MySQL.*.nupkg)
+          echo "Publishing package: $NUGET_PACKAGE"
+          dotnet nuget push "$NUGET_PACKAGE" --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Publish Flaggy.Provider.MsSql to NuGet
+        run: |
+          NUGET_PACKAGE=$(ls ${{ github.workspace }}/artifacts/Flaggy.Provider.MsSql.*.nupkg)
+          echo "Publishing package: $NUGET_PACKAGE"
+          dotnet nuget push "$NUGET_PACKAGE" --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: ${{ github.workspace }}/artifacts/*.nupkg
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy-docs:
+    needs: build-and-publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.x'
+
+      - name: Install MkDocs
+        run: pip install mkdocs-material
+
+      - name: Deploy Documentation
+        uses: mhausenblas/mkdocs-deploy-gh-pages@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} 

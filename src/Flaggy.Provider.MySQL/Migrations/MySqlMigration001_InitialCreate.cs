@@ -1,0 +1,57 @@
+using System.Data;
+using Dapper;
+using Flaggy.Migrations;
+using Flaggy.Services;
+
+namespace Flaggy.Provider.MySQL.Migrations;
+
+public class MySqlMigration001_InitialCreate : IMigration
+{
+    private readonly string _tableName;
+
+    public MySqlMigration001_InitialCreate(string tableName = "feature_flags")
+    {
+        _tableName = tableName;
+    }
+
+    public int Version => 1;
+    public string Description => "Initial database setup - create feature_flags and users tables";
+
+    public async Task UpAsync(IDbConnection connection, CancellationToken cancellationToken = default)
+    {
+        // Create feature_flags table
+        var createFlagsTableSql = $@"CREATE TABLE IF NOT EXISTS {_tableName} (
+            `Key` VARCHAR(255) PRIMARY KEY,
+            IsEnabled BOOLEAN NOT NULL DEFAULT FALSE,
+            `Value` TEXT NULL,
+            Description TEXT NULL,
+            CreatedAt DATETIME NULL,
+            UpdatedAt DATETIME NULL
+        )";
+        await connection.ExecuteAsync(createFlagsTableSql);
+
+        // Create users table
+        using var command = connection.CreateCommand();
+        command.CommandText = @"
+            CREATE TABLE IF NOT EXISTS users (
+                Username VARCHAR(255) PRIMARY KEY,
+                PasswordHash VARCHAR(500) NOT NULL,
+                Email VARCHAR(255) NULL,
+                CreatedAt DATETIME NULL,
+                UpdatedAt DATETIME NULL
+            );
+
+            -- Insert default admin user only if users table is empty
+            INSERT INTO users (Username, PasswordHash, Email, CreatedAt, UpdatedAt)
+            SELECT 'admin', @PasswordHash, NULL, NOW(), NOW()
+            WHERE NOT EXISTS (SELECT 1 FROM users LIMIT 1);
+        ";
+
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = "@PasswordHash";
+        parameter.Value = PasswordHasher.HashPassword("admin");
+        command.Parameters.Add(parameter);
+
+        await Task.Run(() => command.ExecuteNonQuery(), cancellationToken);
+    }
+}

@@ -1,0 +1,6 @@
+@Flaggy.Sample.WebApi_HostAddress = http://localhost:5076
+
+GET {{Flaggy.Sample.WebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
