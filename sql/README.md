@@ -108,7 +108,8 @@ The script automatically creates a default admin account:
 
 - Scripts are idempotent and safe to run multiple times
 - The password hash in the script is a BCrypt hash of "admin"
-- Each database provider uses its own naming conventions:
-  - PostgreSQL: snake_case (e.g., `feature_flags`, `is_enabled`)
-  - MySQL/MSSQL: PascalCase (e.g., `IsEnabled`, `CreatedAt`)
+- All database providers use snake_case naming convention for consistency:
+  - Table names: `feature_flags`, `users`
+  - Column names: `key`, `is_enabled`, `value`, `description`, `created_at`, `updated_at`
+  - User columns: `username`, `password_hash`, `email`, `created_at`, `updated_at`
 - The scripts only create tables and the admin user if they don't already exist

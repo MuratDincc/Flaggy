@@ -21,12 +21,12 @@ public class MySqlMigration001_InitialCreate : IMigration
     {
         // Create feature_flags table
         var createFlagsTableSql = $@"CREATE TABLE IF NOT EXISTS {_tableName} (
-            `Key` VARCHAR(255) PRIMARY KEY,
-            IsEnabled BOOLEAN NOT NULL DEFAULT FALSE,
-            `Value` TEXT NULL,
-            Description TEXT NULL,
-            CreatedAt DATETIME NULL,
-            UpdatedAt DATETIME NULL
+            `key` VARCHAR(255) PRIMARY KEY,
+            is_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+            `value` TEXT NULL,
+            description TEXT NULL,
+            created_at DATETIME NULL,
+            updated_at DATETIME NULL
         )";
         await connection.ExecuteAsync(createFlagsTableSql);
 
@@ -34,15 +34,15 @@ public class MySqlMigration001_InitialCreate : IMigration
         using var command = connection.CreateCommand();
         command.CommandText = @"
             CREATE TABLE IF NOT EXISTS users (
-                Username VARCHAR(255) PRIMARY KEY,
-                PasswordHash VARCHAR(500) NOT NULL,
-                Email VARCHAR(255) NULL,
-                CreatedAt DATETIME NULL,
-                UpdatedAt DATETIME NULL
+                username VARCHAR(255) PRIMARY KEY,
+                password_hash VARCHAR(500) NOT NULL,
+                email VARCHAR(255) NULL,
+                created_at DATETIME NULL,
+                updated_at DATETIME NULL
             );
 
             -- Insert default admin user only if users table is empty
-            INSERT INTO users (Username, PasswordHash, Email, CreatedAt, UpdatedAt)
+            INSERT INTO users (username, password_hash, email, created_at, updated_at)
             SELECT 'admin', @PasswordHash, NULL, NOW(), NOW()
             WHERE NOT EXISTS (SELECT 1 FROM users LIMIT 1);
         ";
