@@ -701,21 +701,30 @@ app.UseHttpsRedirection();
 
 ```csharp
 // MySQL with SSL
-builder.Services.AddFlaggyMySql(
-    connectionString: "Server=prod-db.company.com;Database=myapp;User=app_user;Password=pass;SslMode=Required;SslCert=/path/to/client-cert.pem;SslKey=/path/to/client-key.pem;SslCa=/path/to/ca-cert.pem;"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: "Server=prod-db.company.com;Database=myapp;User=app_user;Password=pass;SslMode=Required;SslCert=/path/to/client-cert.pem;SslKey=/path/to/client-key.pem;SslCa=/path/to/ca-cert.pem;"
+    );
+});
 
 // PostgreSQL with SSL
-builder.Services.AddFlaggyPostgreSql(
-    connectionString: "Host=prod-db.company.com;Database=myapp;Username=app_user;Password=pass;SSL Mode=Require;Trust Server Certificate=false;SSL Certificate=/path/to/client-cert.pem;SSL Key=/path/to/client-key.pem;Root Certificate=/path/to/ca-cert.pem;"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(
+        connectionString: "Host=prod-db.company.com;Database=myapp;Username=app_user;Password=pass;SSL Mode=Require;Trust Server Certificate=false;SSL Certificate=/path/to/client-cert.pem;SSL Key=/path/to/client-key.pem;Root Certificate=/path/to/ca-cert.pem;"
+    );
+});
 
 // Redis with SSL
-builder.Services.AddFlaggy(
-    provider: sp => sp.GetRequiredService<IFeatureFlagProvider>(),
-    cachingProvider: CachingProvider.Redis,
-    redisConnectionString: "prod-redis.company.com:6380,ssl=true,password=pass,sslCertificateFile=/path/to/client.pfx"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(connectionString: "..."); // or UsePostgreSQL, UseMsSql
+    options.UseRedisCache(
+        "prod-redis.company.com:6380,ssl=true,password=pass,sslCertificateFile=/path/to/client.pfx",
+        TimeSpan.FromMinutes(10)
+    );
+});
 ```
 
 ### Data Masking

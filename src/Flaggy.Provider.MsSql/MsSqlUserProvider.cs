@@ -55,7 +55,7 @@ public class MsSqlUserProvider : IUserProvider
         await EnsureMigrationAsync(cancellationToken);
 
         using var connection = new SqlConnection(_connectionString);
-        var sql = $"SELECT Username, PasswordHash, Email, CreatedAt, UpdatedAt FROM [{_tableName}] WHERE Username = @Username";
+        var sql = $"SELECT username as Username, password_hash as PasswordHash, email as Email, created_at as CreatedAt, updated_at as UpdatedAt FROM [{_tableName}] WHERE username = @Username";
         return await connection.QuerySingleOrDefaultAsync<User>(sql, new { Username = username });
     }
 
@@ -64,7 +64,7 @@ public class MsSqlUserProvider : IUserProvider
         await EnsureMigrationAsync(cancellationToken);
 
         using var connection = new SqlConnection(_connectionString);
-        var sql = $"SELECT Username, PasswordHash, Email, CreatedAt, UpdatedAt FROM [{_tableName}]";
+        var sql = $"SELECT username as Username, password_hash as PasswordHash, email as Email, created_at as CreatedAt, updated_at as UpdatedAt FROM [{_tableName}]";
         return await connection.QueryAsync<User>(sql);
     }
 
@@ -79,7 +79,7 @@ public class MsSqlUserProvider : IUserProvider
         {
             using var connection = new SqlConnection(_connectionString);
             var sql = $@"
-                INSERT INTO [{_tableName}] (Username, PasswordHash, Email, CreatedAt, UpdatedAt)
+                INSERT INTO [{_tableName}] (username, password_hash, email, created_at, updated_at)
                 VALUES (@Username, @PasswordHash, @Email, @CreatedAt, @UpdatedAt)
             ";
 
@@ -112,10 +112,10 @@ public class MsSqlUserProvider : IUserProvider
             using var connection = new SqlConnection(_connectionString);
             var sql = $@"
                 UPDATE [{_tableName}]
-                SET PasswordHash = @PasswordHash,
-                    Email = @Email,
-                    UpdatedAt = @UpdatedAt
-                WHERE Username = @Username
+                SET password_hash = @PasswordHash,
+                    email = @Email,
+                    updated_at = @UpdatedAt
+                WHERE username = @Username
             ";
 
             var rowsAffected = await connection.ExecuteAsync(sql, new
@@ -141,7 +141,7 @@ public class MsSqlUserProvider : IUserProvider
         try
         {
             using var connection = new SqlConnection(_connectionString);
-            var sql = $"DELETE FROM [{_tableName}] WHERE Username = @Username";
+            var sql = $"DELETE FROM [{_tableName}] WHERE username = @Username";
             var rowsAffected = await connection.ExecuteAsync(sql, new { Username = username });
             return rowsAffected > 0;
         }
@@ -156,7 +156,7 @@ public class MsSqlUserProvider : IUserProvider
         await EnsureMigrationAsync(cancellationToken);
 
         using var connection = new SqlConnection(_connectionString);
-        var sql = $"SELECT COUNT(1) FROM [{_tableName}] WHERE Username = @Username";
+        var sql = $"SELECT COUNT(1) FROM [{_tableName}] WHERE username = @Username";
         var count = await connection.ExecuteScalarAsync<int>(sql, new { Username = username });
         return count > 0;
     }

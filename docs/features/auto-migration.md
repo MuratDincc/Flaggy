@@ -78,14 +78,18 @@ Application Start
 Auto-migration is enabled by default for all database providers:
 
 ```csharp
-using Flaggy.Provider.MySQL.Extensions;
+using Flaggy.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Auto-migration enabled by default
-builder.Services.AddFlaggyMySql(
-    connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;"
+
+    );
+});
 
 var app = builder.Build();
 app.Run();
@@ -95,22 +99,31 @@ app.Run();
 
 ```csharp
 // Explicitly enable auto-migration
-builder.Services.AddFlaggyMySql(
-    connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;",
-    autoMigrate: true  // Default: true
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;",
+        autoMigrate: true // Default: true
+    );
+});
 
 // PostgreSQL
-builder.Services.AddFlaggyPostgreSql(
-    connectionString: "Host=localhost;Database=myapp;Username=postgres;Password=pass",
-    autoMigrate: true
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(
+        connectionString: "Host=localhost;Database=myapp;username=postgres;Password=pass",
+        autoMigrate: true
+    );
+});
 
 // MS SQL Server
-builder.Services.AddFlaggyMsSql(
-    connectionString: "Server=localhost;Database=myapp;User Id=sa;Password=pass;TrustServerCertificate=True",
-    autoMigrate: true
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMsSql(
+        connectionString: "Server=localhost;Database=myapp;User Id=sa;Password=pass;TrustServerCertificate=True",
+        autoMigrate: true
+    );
+});
 ```
 
 ### Disable Auto-Migration
@@ -118,10 +131,13 @@ builder.Services.AddFlaggyMsSql(
 For manual control:
 
 ```csharp
-builder.Services.AddFlaggyMySql(
-    connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;",
-    autoMigrate: false  // Disable automatic migration
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;",
+        autoMigrate: false // Disable automatic migration
+    );
+});
 ```
 
 **Note**: When disabled, you must manually create tables before using Flaggy.
@@ -136,10 +152,10 @@ The `flaggy_migrations` table tracks which migrations have been applied:
 
 ```sql
 CREATE TABLE flaggy_migrations (
-    Id INT AUTO_INCREMENT PRIMARY KEY,
-    Version INT NOT NULL,
-    Description VARCHAR(500) NOT NULL,
-    AppliedAt DATETIME NOT NULL,
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    version INT NOT NULL,
+    description VARCHAR(500) NOT NULL,
+    applied_at DATETIME NOT NULL,
     UNIQUE KEY UK_Version (Version)
 );
 ```
@@ -159,10 +175,10 @@ CREATE TABLE flaggy_migrations (
 
 ```sql
 CREATE TABLE flaggy_migrations (
-    Id INT IDENTITY(1,1) PRIMARY KEY,
-    Version INT NOT NULL UNIQUE,
-    Description NVARCHAR(500) NOT NULL,
-    AppliedAt DATETIME NOT NULL
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    version INT NOT NULL UNIQUE,
+    description NVARCHAR(500) NOT NULL,
+    applied_at DATETIME NOT NULL
 );
 ```
 
@@ -172,7 +188,7 @@ Example data:
 SELECT * FROM flaggy_migrations;
 ```
 
-| Id | Version | Description | AppliedAt |
+| Id | Version | description | applied_at |
 |----|---------|-------------|-----------|
 | 1 | 1 | Initial create feature_flags table | 2025-01-15 10:30:00 |
 | 2 | 2 | Add Value column to feature_flags | 2025-01-15 10:30:01 |
@@ -188,11 +204,11 @@ Creates the core `feature_flags` table:
 
 ```sql
 CREATE TABLE feature_flags (
-    `Key` VARCHAR(255) PRIMARY KEY,
-    IsEnabled BOOLEAN NOT NULL DEFAULT FALSE,
-    Description TEXT NULL,
-    CreatedAt DATETIME NULL,
-    UpdatedAt DATETIME NULL
+    `key` VARCHAR(255) PRIMARY KEY,
+    is_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    description TEXT NULL,
+    created_at DATETIME NULL,
+    updated_at DATETIME NULL
 );
 ```
 
@@ -212,23 +228,23 @@ CREATE TABLE feature_flags (
 
 ```sql
 CREATE TABLE feature_flags (
-    [Key] NVARCHAR(255) PRIMARY KEY,
-    IsEnabled BIT NOT NULL DEFAULT 0,
-    Description NVARCHAR(MAX) NULL,
-    CreatedAt DATETIME NULL,
-    UpdatedAt DATETIME NULL
+    [key] NVARCHAR(255) PRIMARY KEY,
+    is_enabled BIT NOT NULL DEFAULT 0,
+    description NVARCHAR(MAX) NULL,
+    created_at DATETIME NULL,
+    updated_at DATETIME NULL
 );
 ```
 
 ### Version 2: Add Value Column
 
-Adds the `Value` column for storing flag values:
+Adds the `value` column for storing flag values:
 
 #### MySQL
 
 ```sql
 ALTER TABLE feature_flags
-ADD COLUMN `Value` TEXT NULL AFTER IsEnabled;
+ADD COLUMN `value` TEXT NULL AFTER is_enabled;
 ```
 
 #### PostgreSQL
@@ -242,7 +258,7 @@ ADD COLUMN value TEXT NULL;
 
 ```sql
 ALTER TABLE feature_flags
-ADD [Value] NVARCHAR(MAX) NULL;
+ADD [value] NVARCHAR(MAX) NULL;
 ```
 
 ### Version 3: Create Users Table
@@ -253,10 +269,10 @@ Creates the `users` table for dashboard authentication:
 
 ```sql
 CREATE TABLE users (
-    Username VARCHAR(255) PRIMARY KEY,
-    PasswordHash VARCHAR(255) NOT NULL,
-    Email VARCHAR(255) NULL,
-    CreatedAt DATETIME NULL
+    username VARCHAR(255) PRIMARY KEY,
+    password_hash VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NULL,
+    created_at DATETIME NULL
 );
 ```
 
@@ -275,10 +291,10 @@ CREATE TABLE users (
 
 ```sql
 CREATE TABLE users (
-    Username NVARCHAR(255) PRIMARY KEY,
-    PasswordHash NVARCHAR(255) NOT NULL,
-    Email NVARCHAR(255) NULL,
-    CreatedAt DATETIME NULL
+    username NVARCHAR(255) PRIMARY KEY,
+    password_hash NVARCHAR(255) NOT NULL,
+    email NVARCHAR(255) NULL,
+    created_at DATETIME NULL
 );
 ```
 
@@ -287,14 +303,17 @@ CREATE TABLE users (
 You can customize table names:
 
 ```csharp
-using Flaggy.Provider.MySQL.Extensions;
+using Flaggy.Extensions;
 
-builder.Services.AddFlaggyMySql(
-    connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;",
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;",
     tableName: "app_feature_flags",        // Custom flag table name
     userTableName: "app_users",            // Custom user table name
     autoMigrate: true
-);
+    );
+});
 ```
 
 Migrations will use the custom names:
@@ -318,7 +337,7 @@ CREATE TABLE IF NOT EXISTS feature_flags (...);
 
 -- Checks before adding column
 ALTER TABLE feature_flags
-ADD COLUMN IF NOT EXISTS `Value` TEXT NULL;
+ADD COLUMN IF NOT EXISTS `value` TEXT NULL;
 ```
 
 ### Version Checking
@@ -345,7 +364,7 @@ using var transaction = connection.BeginTransaction();
 try
 {
     await migration.UpAsync(connection);
-    await UpdateVersionAsync(migration.Version, migration.Description);
+    await UpdateVersionAsync(migration.Version, migration.description);
     transaction.Commit();
 }
 catch
@@ -364,10 +383,13 @@ catch
 **Solution**: Ensure auto-migration is enabled:
 
 ```csharp
-builder.Services.AddFlaggyMySql(
-    connectionString: connectionString,
-    autoMigrate: true  // Must be true
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: connectionString,
+        autoMigrate: true // Must be true
+    );
+});
 ```
 
 ### Permission Errors
@@ -413,7 +435,7 @@ If the issue persists, check the version table:
 SELECT MAX(Version) FROM flaggy_migrations;
 
 -- Manually insert missing version record if needed
-INSERT INTO flaggy_migrations (Version, Description, AppliedAt)
+INSERT INTO flaggy_migrations (Version, description, applied_at)
 VALUES (1, 'Manual table creation', NOW());
 ```
 
@@ -427,10 +449,13 @@ For additional safety:
 
 ```csharp
 // Add retry logic
-builder.Services.AddFlaggyMySql(
-    connectionString: connectionString,
-    autoMigrate: true
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: connectionString: connectionString,
+        autoMigrate: true
+    );
+});
 
 // Wait for migrations to complete
 await Task.Delay(TimeSpan.FromSeconds(5));
@@ -443,10 +468,13 @@ If you prefer manual control, disable auto-migration and run migrations yourself
 ### Step 1: Disable Auto-Migration
 
 ```csharp
-builder.Services.AddFlaggyMySql(
-    connectionString: connectionString,
-    autoMigrate: false
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: connectionString: connectionString,
+        autoMigrate: false
+    );
+});
 ```
 
 ### Step 2: Create Migration Scripts
@@ -477,14 +505,14 @@ sqlcmd -S localhost -d myapp -U sa -P password -i migration_003.sql
 ```sql
 -- Create version table
 CREATE TABLE flaggy_migrations (
-    Id INT AUTO_INCREMENT PRIMARY KEY,
-    Version INT NOT NULL UNIQUE,
-    Description VARCHAR(500) NOT NULL,
-    AppliedAt DATETIME NOT NULL
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    version INT NOT NULL UNIQUE,
+    description VARCHAR(500) NOT NULL,
+    applied_at DATETIME NOT NULL
 );
 
 -- Record migrations
-INSERT INTO flaggy_migrations (Version, Description, AppliedAt)
+INSERT INTO flaggy_migrations (Version, description, applied_at)
 VALUES
     (1, 'Initial create feature_flags table', NOW()),
     (2, 'Add Value column to feature_flags', NOW()),
@@ -498,8 +526,12 @@ VALUES
 Enable auto-migration for seamless deployments:
 
 ```csharp
-builder.Services.AddFlaggyMySql(
-    connectionString: builder.Configuration.GetConnectionString("FlaggyDb"),
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: builder.Configuration.GetConnectionString("FlaggyDb"
+    );
+}),
     autoMigrate: true
 );
 ```
@@ -549,13 +581,13 @@ DBA runs migrations manually:
 CREATE TABLE feature_flags (...);
 
 -- Version 2
-ALTER TABLE feature_flags ADD COLUMN `Value` TEXT NULL;
+ALTER TABLE feature_flags ADD COLUMN `value` TEXT NULL;
 
 -- Version 3
 CREATE TABLE users (...);
 
 -- Update version table
-INSERT INTO flaggy_migrations (Version, Description, AppliedAt)
+INSERT INTO flaggy_migrations (Version, description, applied_at)
 VALUES (1, 'Manual migration', NOW());
 ```
 
@@ -575,17 +607,23 @@ VALUES (1, 'Manual migration', NOW());
 ```csharp
 if (builder.Environment.IsDevelopment())
 {
-    builder.Services.AddFlaggyMySql(
+    builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
         connectionString: connectionString,
-        autoMigrate: true  // Auto-migration in dev
+        autoMigrate: true // Auto-migration in dev
     );
+});
 }
 else
 {
-    builder.Services.AddFlaggyMySql(
+    builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
         connectionString: connectionString,
-        autoMigrate: false  // Manual control in production
+        autoMigrate: false // Manual control in production
     );
+});
 }
 ```
 

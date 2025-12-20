@@ -115,15 +115,21 @@ dotnet add package Flaggy.Provider.MySQL
 ### Step 3: Configure Flaggy
 
 ```csharp
-using Flaggy.Provider.MySQL.Extensions;
+using Flaggy.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Configure Flaggy with your preferred provider
-builder.Services.AddFlaggyMySql(
-    connectionString: builder.Configuration.GetConnectionString("DefaultConnection"),
-    cacheExpiration: TimeSpan.FromMinutes(5)
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: builder.Configuration.GetConnectionString("DefaultConnection"),
+        tableName: "feature_flags",        // optional
+        userTableName: "users",            // optional
+        autoMigrate: true                  // optional
+    );
+    options.UseMemoryCache(TimeSpan.FromMinutes(5));
+});
 
 var app = builder.Build();
 app.Run();
@@ -236,14 +242,20 @@ public async Task<List<UnleashFeature>> ExportUnleashFlags()
 ### Step 2: Install and Configure Flaggy
 
 ```csharp
-using Flaggy.Provider.PostgreSQL.Extensions;
+using Flaggy.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Flaggy with PostgreSQL (similar to Unleash)
-builder.Services.AddFlaggyPostgreSql(
-    connectionString: builder.Configuration.GetConnectionString("DefaultConnection")
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(
+        connectionString: builder.Configuration.GetConnectionString("DefaultConnection"),
+        tableName: "feature_flags",        // optional
+        userTableName: "users",            // optional
+        autoMigrate: true                  // optional
+    );
+});
 
 var app = builder.Build();
 app.Run();
@@ -348,11 +360,14 @@ dotnet add package Flaggy.Provider.MySQL
 ### Step 3: Configure Flaggy
 
 ```csharp
-using Flaggy.Provider.MySQL.Extensions;
+using Flaggy.Extensions;
 
-builder.Services.AddFlaggyMySql(
-    connectionString: builder.Configuration.GetConnectionString("DefaultConnection")
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: builder.Configuration.GetConnectionString("DefaultConnection")
+    );
+});
 ```
 
 ### Step 4: Update Code
@@ -618,7 +633,10 @@ services.AddScoped<FeatureFlagAdapter>();
 
 // Phase 2: Test thoroughly
 // Phase 3: Switch to Flaggy directly
-services.AddFlaggyMySql(connectionString);
+services.AddFlaggy(options =>
+{
+    options.UseMySQL(connectionString: connectionString);
+});
 
 // Phase 4: Remove old implementation
 ```
@@ -764,17 +782,18 @@ await _flagService.RefreshCacheAsync();
 
 ```csharp
 // 1. Enable caching
-builder.Services.AddFlaggyMySql(
-    connectionString,
-    cacheExpiration: TimeSpan.FromMinutes(5) // Increase cache time
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(connectionString: connectionString);
+    options.UseMemoryCache(TimeSpan.FromMinutes(5)); // Increase cache time
+});
 
 // 2. Use distributed cache for multi-server
-builder.Services.AddFlaggy(
-    provider: sp.GetRequiredService<IFeatureFlagProvider>(),
-    cachingProvider: CachingProvider.Redis,
-    redisConnectionString: "localhost:6379"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(connectionString: connectionString);
+    options.UseRedisCache("localhost:6379", TimeSpan.FromMinutes(5));
+});
 
 // 3. Check flag usage patterns
 // Avoid checking flags in tight loops
@@ -799,10 +818,13 @@ using (var connection = new MySqlConnection(connectionString))
 }
 
 // 3. Check auto-migration status
-builder.Services.AddFlaggyMySql(
-    connectionString,
-    autoMigrate: true // Ensure tables are created
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: connectionString,
+        autoMigrate: true // Ensure tables are created
+    );
+});
 ```
 
 ### Issue: Missing Flags After Migration

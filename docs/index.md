@@ -42,10 +42,15 @@ dotnet add package Flaggy.Provider.MsSql
 ## 💡 Quick Start
 
 ```csharp
+using Flaggy.Extensions;
+
 // 1. Configure Flaggy with a provider
-builder.Services.AddFlaggyPostgreSql(
-    "Host=localhost;Database=myapp;Username=postgres;Password=pass"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(
+        connectionString: "Host=localhost;Database=myapp;Username=postgres;Password=pass"
+    );
+});
 
 var app = builder.Build();
 

@@ -129,23 +129,29 @@ dotnet add package Flaggy.Provider.MySQL
 ### Configuration
 
 ```csharp
-using Flaggy.Provider.MySQL.Extensions;
+using Flaggy.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Basic configuration
-builder.Services.AddFlaggyMySql(
-    connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;"
+    );
+});
 
 // Full configuration with all options
-builder.Services.AddFlaggyMySql(
-    connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;",
-    tableName: "feature_flags",              // Optional, default: "feature_flags"
-    userTableName: "users",                  // Optional, default: "users"
-    cacheExpiration: TimeSpan.FromMinutes(5), // Optional, default: 5 minutes
-    autoMigrate: true                        // Optional, default: true
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;",
+        tableName: "feature_flags",        // optional
+        userTableName: "users",            // optional
+        autoMigrate: true                  // optional
+    );
+    options.UseMemoryCache(TimeSpan.FromMinutes(5));
+});
 
 var app = builder.Build();
 app.Run();
@@ -167,9 +173,12 @@ app.Run();
 "Server=localhost;Database=myapp;User=root;Password=pass;Pooling=true;MinimumPoolSize=5;MaximumPoolSize=20;"
 
 // From configuration
-builder.Services.AddFlaggyMySql(
-    connectionString: builder.Configuration.GetConnectionString("FlaggyDb")
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: builder.Configuration.GetConnectionString("FlaggyDb")
+    );
+});
 ```
 
 ### Database Schema
@@ -180,12 +189,12 @@ The following tables are created automatically:
 
 ```sql
 CREATE TABLE feature_flags (
-    `Key` VARCHAR(255) PRIMARY KEY,
-    IsEnabled BOOLEAN NOT NULL DEFAULT FALSE,
-    `Value` TEXT NULL,
-    Description TEXT NULL,
-    CreatedAt DATETIME NULL,
-    UpdatedAt DATETIME NULL
+    `key` VARCHAR(255) PRIMARY KEY,
+    is_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    `value` TEXT NULL,
+    description TEXT NULL,
+    created_at DATETIME NULL,
+    updated_at DATETIME NULL
 );
 ```
 
@@ -193,10 +202,10 @@ CREATE TABLE feature_flags (
 
 ```sql
 CREATE TABLE users (
-    Username VARCHAR(255) PRIMARY KEY,
-    PasswordHash VARCHAR(255) NOT NULL,
-    Email VARCHAR(255) NULL,
-    CreatedAt DATETIME NULL
+    username VARCHAR(255) PRIMARY KEY,
+    password_hash VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NULL,
+    created_at DATETIME NULL
 );
 ```
 
@@ -204,10 +213,10 @@ CREATE TABLE users (
 
 ```sql
 CREATE TABLE flaggy_migrations (
-    Id INT AUTO_INCREMENT PRIMARY KEY,
-    Version INT NOT NULL UNIQUE,
-    Description VARCHAR(500) NOT NULL,
-    AppliedAt DATETIME NOT NULL
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    version INT NOT NULL UNIQUE,
+    description VARCHAR(500) NOT NULL,
+    applied_at DATETIME NOT NULL
 );
 ```
 
@@ -235,23 +244,29 @@ dotnet add package Flaggy.Provider.PostgreSQL
 ### Configuration
 
 ```csharp
-using Flaggy.Provider.PostgreSQL.Extensions;
+using Flaggy.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Basic configuration
-builder.Services.AddFlaggyPostgreSql(
-    connectionString: "Host=localhost;Database=myapp;Username=postgres;Password=pass"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(
+        connectionString: "Host=localhost;Database=myapp;Username=postgres;Password=pass"
+    );
+});
 
 // Full configuration with all options
-builder.Services.AddFlaggyPostgreSql(
-    connectionString: "Host=localhost;Database=myapp;Username=postgres;Password=pass",
-    tableName: "feature_flags",              // Optional, default: "feature_flags"
-    userTableName: "users",                  // Optional, default: "users"
-    cacheExpiration: TimeSpan.FromMinutes(5), // Optional, default: 5 minutes
-    autoMigrate: true                        // Optional, default: true
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(
+        connectionString: "Host=localhost;Database=myapp;Username=postgres;Password=pass",
+        tableName: "feature_flags",        // optional
+        userTableName: "users",            // optional
+        autoMigrate: true                  // optional
+    );
+    options.UseMemoryCache(TimeSpan.FromMinutes(5));
+});
 
 var app = builder.Build();
 app.Run();
@@ -273,9 +288,12 @@ app.Run();
 "Host=localhost;Database=myapp;Username=postgres;Password=pass;Pooling=true;Minimum Pool Size=5;Maximum Pool Size=20"
 
 // From configuration
-builder.Services.AddFlaggyPostgreSql(
-    connectionString: builder.Configuration.GetConnectionString("FlaggyDb")
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(
+        connectionString: builder.Configuration.GetConnectionString("FlaggyDb")
+    );
+});
 ```
 
 ### Database Schema
@@ -341,23 +359,29 @@ dotnet add package Flaggy.Provider.MsSql
 ### Configuration
 
 ```csharp
-using Flaggy.Provider.MsSql.Extensions;
+using Flaggy.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Basic configuration
-builder.Services.AddFlaggyMsSql(
-    connectionString: "Server=localhost;Database=myapp;User Id=sa;Password=pass;TrustServerCertificate=True"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMsSql(
+        connectionString: "Server=localhost;Database=myapp;User Id=sa;Password=pass;TrustServerCertificate=True"
+    );
+});
 
 // Full configuration with all options
-builder.Services.AddFlaggyMsSql(
-    connectionString: "Server=localhost;Database=myapp;User Id=sa;Password=pass;TrustServerCertificate=True",
-    tableName: "feature_flags",              // Optional, default: "feature_flags"
-    userTableName: "users",                  // Optional, default: "users"
-    cacheExpiration: TimeSpan.FromMinutes(5), // Optional, default: 5 minutes
-    autoMigrate: true                        // Optional, default: true
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMsSql(
+        connectionString: "Server=localhost;Database=myapp;User Id=sa;Password=pass;TrustServerCertificate=True",
+        tableName: "feature_flags",        // optional
+        userTableName: "users",            // optional
+        autoMigrate: true                  // optional
+    );
+    options.UseMemoryCache(TimeSpan.FromMinutes(5));
+});
 
 var app = builder.Build();
 app.Run();
@@ -382,9 +406,12 @@ app.Run();
 "Server=tcp:myserver.database.windows.net,1433;Database=myapp;User ID=admin;Password=pass;Encrypt=True"
 
 // From configuration
-builder.Services.AddFlaggyMsSql(
-    connectionString: builder.Configuration.GetConnectionString("FlaggyDb")
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMsSql(
+        connectionString: builder.Configuration.GetConnectionString("FlaggyDb")
+    );
+});
 ```
 
 ### Database Schema
@@ -395,12 +422,12 @@ The following tables are created automatically:
 
 ```sql
 CREATE TABLE feature_flags (
-    [Key] NVARCHAR(255) PRIMARY KEY,
-    IsEnabled BIT NOT NULL DEFAULT 0,
-    [Value] NVARCHAR(MAX) NULL,
-    Description NVARCHAR(MAX) NULL,
-    CreatedAt DATETIME NULL,
-    UpdatedAt DATETIME NULL
+    [key] NVARCHAR(255) PRIMARY KEY,
+    is_enabled BIT NOT NULL DEFAULT 0,
+    [value] NVARCHAR(MAX) NULL,
+    description NVARCHAR(MAX) NULL,
+    created_at DATETIME NULL,
+    updated_at DATETIME NULL
 );
 ```
 
@@ -408,10 +435,10 @@ CREATE TABLE feature_flags (
 
 ```sql
 CREATE TABLE users (
-    Username NVARCHAR(255) PRIMARY KEY,
-    PasswordHash NVARCHAR(255) NOT NULL,
-    Email NVARCHAR(255) NULL,
-    CreatedAt DATETIME NULL
+    username NVARCHAR(255) PRIMARY KEY,
+    password_hash NVARCHAR(255) NOT NULL,
+    email NVARCHAR(255) NULL,
+    created_at DATETIME NULL
 );
 ```
 
@@ -419,10 +446,10 @@ CREATE TABLE users (
 
 ```sql
 CREATE TABLE flaggy_migrations (
-    Id INT IDENTITY(1,1) PRIMARY KEY,
-    Version INT NOT NULL UNIQUE,
-    Description NVARCHAR(500) NOT NULL,
-    AppliedAt DATETIME NOT NULL
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    version INT NOT NULL UNIQUE,
+    description NVARCHAR(500) NOT NULL,
+    applied_at DATETIME NOT NULL
 );
 ```
 
@@ -572,11 +599,14 @@ builder.Services.AddFlaggy(new InMemoryFeatureFlagProvider());
 ### After (MySQL)
 
 ```csharp
-using Flaggy.Provider.MySQL.Extensions;
+using Flaggy.Extensions;
 
-builder.Services.AddFlaggyMySql(
-    connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;"
+    );
+});
 ```
 
 ### Migration Steps
@@ -610,9 +640,12 @@ await app.SeedFeatureFlagsAsync(flags.ToArray());
 }
 
 // Program.cs
-builder.Services.AddFlaggyMySql(
-    connectionString: builder.Configuration.GetConnectionString("FlaggyDb")
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: builder.Configuration.GetConnectionString("FlaggyDb")
+    );
+});
 ```
 
 ### 2. Environment-Specific Providers
@@ -626,9 +659,12 @@ if (builder.Environment.IsDevelopment())
 else
 {
     // Use database for production
-    builder.Services.AddFlaggyMySql(
+    builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
         connectionString: builder.Configuration.GetConnectionString("FlaggyDb")
     );
+});
 }
 ```
 
@@ -636,21 +672,27 @@ else
 
 ```csharp
 // Use custom table names to avoid conflicts
-builder.Services.AddFlaggyPostgreSql(
-    connectionString: connectionString,
-    tableName: "app_feature_flags",
-    userTableName: "app_flaggy_users"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(
+        connectionString: connectionString,
+        tableName: "app_feature_flags",
+        userTableName: "app_flaggy_users"
+    );
+});
 ```
 
 ### 4. Disable Auto-Migration for Production
 
 ```csharp
 // Disable auto-migration and run migrations manually
-builder.Services.AddFlaggyMySql(
-    connectionString: connectionString,
-    autoMigrate: false
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: connectionString,
+        autoMigrate: false
+    );
+});
 ```
 
 ## Related Topics

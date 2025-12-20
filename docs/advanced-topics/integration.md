@@ -10,13 +10,17 @@ This section explains how to integrate the Flaggy feature flag library with popu
 
 ```csharp
 using Flaggy.Extensions;
-using Flaggy.Provider.MySQL.Extensions;
+using Flaggy.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add Flaggy with MySQL provider
-builder.Services.AddFlaggyMySql(
-    connectionString: builder.Configuration.GetConnectionString("Flaggy"),
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: builder.Configuration.GetConnectionString("Flaggy"
+    );
+}),
     cacheExpiration: TimeSpan.FromMinutes(5)
 );
 
@@ -25,7 +29,7 @@ var app = builder.Build();
 // Use flags in minimal APIs
 app.MapGet("/api/products", async (IFeatureFlagService flagService) =>
 {
-    var useNewApi = await flagService.IsEnabledAsync("use-new-product-api");
+    var useNewApi = await flagService.is_enabledAsync("use-new-product-api");
 
     return useNewApi
         ? Results.Ok(new { message = "Using new API", version = "v2" })
@@ -35,7 +39,7 @@ app.MapGet("/api/products", async (IFeatureFlagService flagService) =>
 // Feature-gated endpoint
 app.MapGet("/api/beta/analytics", async (IFeatureFlagService flagService) =>
 {
-    if (!await flagService.IsEnabledAsync("beta-analytics"))
+    if (!await flagService.is_enabledAsync("beta-analytics"))
     {
         return Results.NotFound(new { error = "Feature not available" });
     }
@@ -75,7 +79,7 @@ public class ProductsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetProducts()
     {
-        var useCache = await _flagService.IsEnabledAsync("product-caching");
+        var useCache = await _flagService.is_enabledAsync("product-caching");
 
         _logger.LogInformation("Getting products (caching: {UseCache})", useCache);
 
@@ -89,7 +93,7 @@ public class ProductsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetProduct(int id)
     {
-        var useNewFormat = await _flagService.IsEnabledAsync("new-product-format");
+        var useNewFormat = await _flagService.is_enabledAsync("new-product-format");
 
         var product = await _productService.GetProductAsync(id);
 
@@ -104,7 +108,7 @@ public class ProductsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateProduct([FromBody] CreateProductRequest request)
     {
-        var enableValidation = await _flagService.IsEnabledAsync("enhanced-product-validation");
+        var enableValidation = await _flagService.is_enabledAsync("enhanced-product-validation");
 
         if (enableValidation && !await _productService.ValidateEnhancedAsync(request))
         {
@@ -112,7 +116,7 @@ public class ProductsController : ControllerBase
         }
 
         var product = await _productService.CreateProductAsync(request);
-        return CreatedAtAction(nameof(GetProduct), new { id = product.Id }, product);
+        return created_atAction(nameof(GetProduct), new { id = product.Id }, product);
     }
 }
 ```
@@ -134,7 +138,7 @@ public class FeatureFlagMiddleware
     public async Task InvokeAsync(HttpContext context, IFeatureFlagService flagService)
     {
         // Check if maintenance mode is enabled
-        if (await flagService.IsEnabledAsync("maintenance-mode"))
+        if (await flagService.is_enabledAsync("maintenance-mode"))
         {
             context.Response.StatusCode = 503;
             context.Response.ContentType = "application/json";
@@ -146,7 +150,7 @@ public class FeatureFlagMiddleware
         }
 
         // Add feature flag context to response headers (for debugging)
-        if (await flagService.IsEnabledAsync("expose-feature-flags"))
+        if (await flagService.is_enabledAsync("expose-feature-flags"))
         {
             var enabledFlags = await flagService.GetEnabledFlagsAsync();
             context.Response.Headers.Add("X-Feature-Flags",
@@ -183,7 +187,7 @@ public class RequireFeatureFlagAttribute : Attribute, IAsyncActionFilter
         var flagService = context.HttpContext.RequestServices
             .GetRequiredService<IFeatureFlagService>();
 
-        var isEnabled = await flagService.IsEnabledAsync(_flagKey);
+        var isEnabled = await flagService.is_enabledAsync(_flagKey);
 
         if (isEnabled != _requiredState)
         {
@@ -263,7 +267,7 @@ public class PaymentProcessorFactory
 
     public async Task<IPaymentProcessor> CreateAsync()
     {
-        var useStripe = await _flagService.IsEnabledAsync("payment-use-stripe");
+        var useStripe = await _flagService.is_enabledAsync("payment-use-stripe");
 
         return useStripe
             ? _serviceProvider.GetRequiredService<StripePaymentProcessor>()
@@ -321,7 +325,7 @@ public class SearchService
 
     public async Task<SearchResults> SearchAsync(string query)
     {
-        var useAdvancedSearch = await _flagService.IsEnabledAsync("advanced-search-engine");
+        var useAdvancedSearch = await _flagService.is_enabledAsync("advanced-search-engine");
 
         var strategy = useAdvancedSearch ? _advancedStrategy : _basicStrategy;
 
@@ -365,7 +369,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Ord
     public async Task<OrderResult> Handle(CreateOrderCommand request, CancellationToken ct)
     {
         // Check if real-time inventory validation is enabled
-        var validateInventory = await _flagService.IsEnabledAsync("realtime-inventory-check");
+        var validateInventory = await _flagService.is_enabledAsync("realtime-inventory-check");
 
         if (validateInventory)
         {
@@ -414,7 +418,7 @@ public class FeatureFlagPipelineBehavior<TRequest, TResponse> : IPipelineBehavio
         var requestType = typeof(TRequest).Name;
 
         // Check if detailed logging is enabled
-        var detailedLogging = await _flagService.IsEnabledAsync("detailed-request-logging");
+        var detailedLogging = await _flagService.is_enabledAsync("detailed-request-logging");
 
         if (detailedLogging)
         {
@@ -466,7 +470,7 @@ public class ProductRepository : IProductRepository
 
     public async Task<List<Product>> GetProductsAsync()
     {
-        var useOptimizedQuery = await _flagService.IsEnabledAsync("optimized-product-query");
+        var useOptimizedQuery = await _flagService.is_enabledAsync("optimized-product-query");
 
         if (useOptimizedQuery)
         {
@@ -500,12 +504,15 @@ public class ConditionalMigration : Migration
     {
         // Get flag service from dependency injection
         var serviceProvider = new ServiceCollection()
-            .AddFlaggyMySql(connectionString)
+            .AddFlaggy(options =>
+            {
+                options.UseMySQL(connectionString: connectionString);
+            })
             .BuildServiceProvider();
 
         var flagService = serviceProvider.GetRequiredService<IFeatureFlagService>();
 
-        var enableNewFeature = flagService.IsEnabledAsync("enable-new-table-structure").Result;
+        var enableNewFeature = flagService.is_enabledAsync("enable-new-table-structure").Result;
 
         if (enableNewFeature)
         {
@@ -549,7 +556,7 @@ public class DataSyncBackgroundService : BackgroundService
             var flagService = scope.ServiceProvider.GetRequiredService<IFeatureFlagService>();
 
             // Check if sync is enabled
-            if (await flagService.IsEnabledAsync("background-data-sync"))
+            if (await flagService.is_enabledAsync("background-data-sync"))
             {
                 var interval = await flagService.GetValueAsync<int>(
                     "sync-interval-seconds",
@@ -601,7 +608,7 @@ public class NotificationHub : Hub
 
     public async Task SendNotification(string message)
     {
-        var useRichNotifications = await _flagService.IsEnabledAsync("rich-notifications");
+        var useRichNotifications = await _flagService.is_enabledAsync("rich-notifications");
 
         if (useRichNotifications)
         {
@@ -621,7 +628,7 @@ public class NotificationHub : Hub
 
     public override async Task OnConnectedAsync()
     {
-        var enablePresence = await _flagService.IsEnabledAsync("user-presence-tracking");
+        var enablePresence = await _flagService.is_enabledAsync("user-presence-tracking");
 
         if (enablePresence)
         {
@@ -659,7 +666,7 @@ public class ProductServiceGrpc : ProductService.ProductServiceBase
         GetProductRequest request,
         ServerCallContext context)
     {
-        var useCache = await _flagService.IsEnabledAsync("grpc-product-caching");
+        var useCache = await _flagService.is_enabledAsync("grpc-product-caching");
 
         var product = useCache
             ? await _productRepository.GetFromCacheAsync(request.Id)
@@ -670,7 +677,7 @@ public class ProductServiceGrpc : ProductService.ProductServiceBase
             throw new RpcException(new Status(StatusCode.NotFound, "Product not found"));
         }
 
-        var includeExtendedInfo = await _flagService.IsEnabledAsync("grpc-extended-product-info");
+        var includeExtendedInfo = await _flagService.is_enabledAsync("grpc-extended-product-info");
 
         return new GetProductResponse
         {
@@ -722,7 +729,7 @@ public class FeatureFlagHealthCheck : IHealthCheck
             };
 
             // Check critical flags
-            var maintenanceMode = await _flagService.IsEnabledAsync("maintenance-mode", cancellationToken);
+            var maintenanceMode = await _flagService.is_enabledAsync("maintenance-mode", cancellationToken);
             data["maintenance_mode"] = maintenanceMode;
 
             if (maintenanceMode)
@@ -788,7 +795,7 @@ public class FeatureFlagEnricher : ILogEventEnricher
     public void Enrich(LogEvent logEvent, ILogEventPropertyFactory propertyFactory)
     {
         // Add important feature flags to log context
-        var experimentalMode = _flagService.IsEnabledAsync("experimental-mode").Result;
+        var experimentalMode = _flagService.is_enabledAsync("experimental-mode").Result;
 
         logEvent.AddPropertyIfAbsent(propertyFactory.CreateProperty(
             "ExperimentalMode", experimentalMode));
@@ -827,12 +834,12 @@ public class CreateProductRequestValidator : AbstractValidator<CreateProductRequ
             .GreaterThan(0);
 
         // Conditional validation based on feature flag
-        When(x => _flagService.IsEnabledAsync("strict-product-validation").Result, () =>
+        When(x => _flagService.is_enabledAsync("strict-product-validation").Result, () =>
         {
-            RuleFor(x => x.Description)
+            RuleFor(x => x.description)
                 .NotEmpty()
                 .MinimumLength(50)
-                .WithMessage("Description must be at least 50 characters when strict validation is enabled");
+                .WithMessage("description must be at least 50 characters when strict validation is enabled");
 
             RuleFor(x => x.CategoryId)
                 .NotEmpty()
@@ -873,7 +880,7 @@ public class ProductService
 
     public async Task<object> GetProductDtoAsync(Product product)
     {
-        var useV2Format = await _flagService.IsEnabledAsync("product-dto-v2");
+        var useV2Format = await _flagService.is_enabledAsync("product-dto-v2");
 
         return useV2Format
             ? _mapper.Map<ProductDtoV2>(product)
@@ -894,7 +901,7 @@ public static class ResiliencePolicies
 {
     public static IAsyncPolicy<HttpResponseMessage> GetRetryPolicy(IFeatureFlagService flagService)
     {
-        var useAggressiveRetry = flagService.IsEnabledAsync("aggressive-http-retry").Result;
+        var useAggressiveRetry = flagService.is_enabledAsync("aggressive-http-retry").Result;
 
         var retryCount = useAggressiveRetry ? 5 : 3;
         var retryDelay = useAggressiveRetry ? TimeSpan.FromSeconds(1) : TimeSpan.FromSeconds(2);
@@ -939,7 +946,7 @@ public class RecurringJobsConfiguration
     public async Task ConfigureJobsAsync()
     {
         // Enable/disable jobs based on feature flags
-        if (await _flagService.IsEnabledAsync("daily-report-job"))
+        if (await _flagService.is_enabledAsync("daily-report-job"))
         {
             RecurringJob.AddOrUpdate<ReportService>(
                 "daily-reports",
@@ -952,7 +959,7 @@ public class RecurringJobsConfiguration
             RecurringJob.RemoveIfExists("daily-reports");
         }
 
-        if (await _flagService.IsEnabledAsync("data-cleanup-job"))
+        if (await _flagService.is_enabledAsync("data-cleanup-job"))
         {
             var interval = await _flagService.GetValueAsync("cleanup-cron", defaultValue: Cron.Weekly());
 
@@ -1004,7 +1011,7 @@ public class ProductApiIntegrationTests : IClassFixture<WebApplicationFactory<Pr
                     flagService.CreateFlagAsync(new FeatureFlag
                     {
                         Key = "product-caching",
-                        IsEnabled = true
+                        is_enabled = true
                     }).Wait();
 
                     return flagService;

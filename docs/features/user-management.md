@@ -20,10 +20,10 @@ Each user has the following properties:
 ```csharp
 public class User
 {
-    public string Username { get; set; }       // Unique identifier, primary key
-    public string PasswordHash { get; set; }   // BCrypt hashed password
-    public string? Email { get; set; }         // Optional email address
-    public DateTime CreatedAt { get; set; }    // User creation timestamp
+    public string username { get; set; }       // Unique identifier, primary key
+    public string password_hash { get; set; }   // BCrypt hashed password
+    public string? email { get; set; }         // Optional email address
+    public DateTime created_at { get; set; }    // User creation timestamp
 }
 ```
 
@@ -35,10 +35,10 @@ The `users` table is automatically created during migration:
 
 ```sql
 CREATE TABLE users (
-    Username VARCHAR(255) PRIMARY KEY,
-    PasswordHash VARCHAR(255) NOT NULL,
-    Email VARCHAR(255) NULL,
-    CreatedAt DATETIME NULL
+    username VARCHAR(255) PRIMARY KEY,
+    password_hash VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NULL,
+    created_at DATETIME NULL
 );
 ```
 
@@ -57,10 +57,10 @@ CREATE TABLE users (
 
 ```sql
 CREATE TABLE users (
-    Username NVARCHAR(255) PRIMARY KEY,
-    PasswordHash NVARCHAR(255) NOT NULL,
-    Email NVARCHAR(255) NULL,
-    CreatedAt DATETIME NULL
+    username NVARCHAR(255) PRIMARY KEY,
+    password_hash NVARCHAR(255) NOT NULL,
+    email NVARCHAR(255) NULL,
+    created_at DATETIME NULL
 );
 ```
 
@@ -73,16 +73,19 @@ The user table is created automatically when using database providers with auto-
 Authentication is enabled by default:
 
 ```csharp
-using Flaggy.Provider.MySQL.Extensions;
+using Flaggy.Extensions;
 using Flaggy.UI.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Configure Flaggy with MySQL (creates user table automatically)
-builder.Services.AddFlaggyMySql(
-    connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;",
-    autoMigrate: true  // Creates both feature_flags and users tables
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;",
+        autoMigrate: true // Creates both feature_flags and users tables
+    );
+});
 
 var app = builder.Build();
 
@@ -112,7 +115,7 @@ app.UseFlaggyUI(options =>
 
 If no users exist in the database, Flaggy falls back to default credentials:
 
-- **Username**: `admin`
+- **username**: `admin`
 - **Password**: `admin`
 
 **Important**: The default credentials are only used as a fallback. Once you create users through the dashboard, the default credentials are disabled.
@@ -200,10 +203,10 @@ public class UserManagementService
     {
         var user = new User
         {
-            Username = "admin",
-            PasswordHash = PasswordHasher.HashPassword("SecurePassword123!"),
-            Email = "admin@example.com",
-            CreatedAt = DateTime.UtcNow
+            username = "admin",
+            password_hash = password_hasher.HashPassword("SecurePassword123!"),
+            email = "admin@example.com",
+            created_at = DateTime.UtcNow
         };
 
         var created = await _userProvider.CreateUserAsync(user);
@@ -228,7 +231,7 @@ public async Task<bool> ValidateLogin(string username, string password)
         return false;
     }
 
-    return PasswordHasher.VerifyPassword(password, user.PasswordHash);
+    return password_hasher.VerifyPassword(password, user.password_hash);
 }
 ```
 
@@ -240,7 +243,7 @@ public async Task ListAllUsers()
     var users = await _userProvider.GetAllUsersAsync();
     foreach (var user in users)
     {
-        Console.WriteLine($"Username: {user.Username}, Email: {user.Email}, Created: {user.CreatedAt}");
+        Console.WriteLine($"username: {user.username}, email: {user.email}, Created: {user.created_at}");
     }
 }
 ```
@@ -256,7 +259,7 @@ public async Task UpdateUserPassword(string username, string newPassword)
         throw new Exception("User not found");
     }
 
-    user.PasswordHash = PasswordHasher.HashPassword(newPassword);
+    user.password_hash = password_hasher.HashPassword(newPassword);
     var updated = await _userProvider.UpdateUserAsync(user);
 
     if (updated)
@@ -290,8 +293,12 @@ using Flaggy.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddFlaggyMySql(
-    connectionString: builder.Configuration.GetConnectionString("FlaggyDb")
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: builder.Configuration.GetConnectionString("FlaggyDb"
+    );
+})
 );
 
 var app = builder.Build();
@@ -307,10 +314,10 @@ using (var scope = app.Services.CreateScope())
     {
         var admin = new User
         {
-            Username = "admin",
-            PasswordHash = PasswordHasher.HashPassword("YourSecurePassword123!"),
-            Email = "admin@yourcompany.com",
-            CreatedAt = DateTime.UtcNow
+            username = "admin",
+            password_hash = password_hasher.HashPassword("YourSecurePassword123!"),
+            email = "admin@yourcompany.com",
+            created_at = DateTime.UtcNow
         };
 
         await userProvider.CreateUserAsync(admin);
@@ -328,30 +335,30 @@ var users = new[]
 {
     new User
     {
-        Username = "admin",
-        PasswordHash = PasswordHasher.HashPassword("AdminPass123!"),
-        Email = "admin@company.com",
-        CreatedAt = DateTime.UtcNow
+        username = "admin",
+        password_hash = password_hasher.HashPassword("AdminPass123!"),
+        email = "admin@company.com",
+        created_at = DateTime.UtcNow
     },
     new User
     {
-        Username = "developer",
-        PasswordHash = PasswordHasher.HashPassword("DevPass123!"),
-        Email = "dev@company.com",
-        CreatedAt = DateTime.UtcNow
+        username = "developer",
+        password_hash = password_hasher.HashPassword("DevPass123!"),
+        email = "dev@company.com",
+        created_at = DateTime.UtcNow
     },
     new User
     {
-        Username = "operator",
-        PasswordHash = PasswordHasher.HashPassword("OpPass123!"),
-        Email = "ops@company.com",
-        CreatedAt = DateTime.UtcNow
+        username = "operator",
+        password_hash = password_hasher.HashPassword("OpPass123!"),
+        email = "ops@company.com",
+        created_at = DateTime.UtcNow
     }
 };
 
 foreach (var user in users)
 {
-    var exists = await userProvider.UserExistsAsync(user.Username);
+    var exists = await userProvider.UserExistsAsync(user.username);
     if (!exists)
     {
         await userProvider.CreateUserAsync(user);
@@ -366,7 +373,7 @@ foreach (var user in users)
 Flaggy uses BCrypt for password hashing with a work factor of 12:
 
 ```csharp
-public static class PasswordHasher
+public static class password_hasher
 {
     private const int WorkFactor = 12;
 
@@ -472,34 +479,43 @@ private string GenerateAuthToken(string username)
 ### MySQL User Provider
 
 ```csharp
-using Flaggy.Provider.MySQL.Extensions;
+using Flaggy.Extensions;
 
-builder.Services.AddFlaggyMySql(
-    connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;",
-    userTableName: "users"  // Optional, default is "users"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;",
+        userTableName: "users"  // Optional, default is "users"
+    );
+});
 ```
 
 ### PostgreSQL User Provider
 
 ```csharp
-using Flaggy.Provider.PostgreSQL.Extensions;
+using Flaggy.Extensions;
 
-builder.Services.AddFlaggyPostgreSql(
-    connectionString: "Host=localhost;Database=myapp;Username=postgres;Password=pass",
-    userTableName: "users"  // Optional, default is "users"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(
+        connectionString: "Host=localhost;Database=myapp;username=postgres;Password=pass",
+        userTableName: "users"  // Optional, default is "users"
+    );
+});
 ```
 
 ### MS SQL Server User Provider
 
 ```csharp
-using Flaggy.Provider.MsSql.Extensions;
+using Flaggy.Extensions;
 
-builder.Services.AddFlaggyMsSql(
-    connectionString: "Server=localhost;Database=myapp;User Id=sa;Password=pass;TrustServerCertificate=True",
-    userTableName: "users"  // Optional, default is "users"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMsSql(
+        connectionString: "Server=localhost;Database=myapp;User Id=sa;Password=pass;TrustServerCertificate=True",
+        userTableName: "users"  // Optional, default is "users"
+    );
+});
 ```
 
 ### InMemory User Provider
@@ -570,7 +586,7 @@ public class CustomUserProvider : IUserProvider
 
     public async Task<bool> UserExistsAsync(string username, CancellationToken cancellationToken = default)
     {
-        return await _database.Users.AnyAsync(u => u.Username == username);
+        return await _database.Users.AnyAsync(u => u.username == username);
     }
 }
 ```
@@ -620,7 +636,7 @@ public class AuditedUserProvider : IUserProvider
         var result = await _innerProvider.CreateUserAsync(user, cancellationToken);
         if (result)
         {
-            _logger.LogInformation("User created: {Username} at {Time}", user.Username, DateTime.UtcNow);
+            _logger.LogInformation("User created: {username} at {Time}", user.username, DateTime.UtcNow);
         }
         return result;
     }
@@ -630,7 +646,7 @@ public class AuditedUserProvider : IUserProvider
         var result = await _innerProvider.DeleteUserAsync(username, cancellationToken);
         if (result)
         {
-            _logger.LogWarning("User deleted: {Username} at {Time}", username, DateTime.UtcNow);
+            _logger.LogWarning("User deleted: {username} at {Time}", username, DateTime.UtcNow);
         }
         return result;
     }
@@ -678,12 +694,12 @@ public async Task<bool> AttemptLogin(string username, string password)
     // Check if account is locked
     if (_failedAttempts.TryGetValue(username, out var attempts) && attempts >= 5)
     {
-        _logger.LogWarning("Account locked: {Username}", username);
+        _logger.LogWarning("Account locked: {username}", username);
         return false;
     }
 
     var user = await _userProvider.GetUserAsync(username);
-    if (user == null || !PasswordHasher.VerifyPassword(password, user.PasswordHash))
+    if (user == null || !password_hasher.VerifyPassword(password, user.password_hash))
     {
         // Increment failed attempts
         _failedAttempts[username] = attempts + 1;
@@ -703,10 +719,10 @@ Implement password expiration:
 ```csharp
 public class User
 {
-    public string Username { get; set; }
-    public string PasswordHash { get; set; }
-    public string? Email { get; set; }
-    public DateTime CreatedAt { get; set; }
+    public string username { get; set; }
+    public string password_hash { get; set; }
+    public string? email { get; set; }
+    public DateTime created_at { get; set; }
     public DateTime PasswordChangedAt { get; set; }  // Add this field
 }
 
@@ -724,10 +740,10 @@ Consider adding 2FA for additional security:
 // This would require extending the User model and authentication flow
 public class User
 {
-    public string Username { get; set; }
-    public string PasswordHash { get; set; }
-    public string? Email { get; set; }
-    public DateTime CreatedAt { get; set; }
+    public string username { get; set; }
+    public string password_hash { get; set; }
+    public string? email { get; set; }
+    public DateTime created_at { get; set; }
     public bool TwoFactorEnabled { get; set; }
     public string? TwoFactorSecret { get; set; }
 }
@@ -740,7 +756,7 @@ Implement secure password reset with time-limited tokens:
 ```csharp
 public class PasswordResetToken
 {
-    public string Username { get; set; }
+    public string username { get; set; }
     public string Token { get; set; }
     public DateTime ExpiresAt { get; set; }
 }
@@ -768,7 +784,7 @@ public string GenerateResetToken(string username)
 **Solution**: Ensure you're hashing the password:
 
 ```csharp
-user.PasswordHash = PasswordHasher.HashPassword(newPassword);
+user.password_hash = password_hasher.HashPassword(newPassword);
 await _userProvider.UpdateUserAsync(user);
 ```
 
@@ -779,10 +795,13 @@ await _userProvider.UpdateUserAsync(user);
 **Solution**: Enable auto-migration:
 
 ```csharp
-builder.Services.AddFlaggyMySql(
-    connectionString: connectionString,
-    autoMigrate: true  // Enables automatic table creation
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: connectionString,
+        autoMigrate: true // Enables automatic table creation
+    );
+});
 ```
 
 ### Authentication Cookie Not Persisting

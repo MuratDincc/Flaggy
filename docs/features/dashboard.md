@@ -95,14 +95,18 @@ app.UseFlaggyUI(options =>
 ### Complete Configuration Example
 
 ```csharp
-using Flaggy.Provider.MySQL.Extensions;
+using Flaggy.Extensions;
 using Flaggy.UI.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Configure Flaggy with MySQL
-builder.Services.AddFlaggyMySql(
-    connectionString: builder.Configuration.GetConnectionString("FlaggyDb")
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: builder.Configuration.GetConnectionString("FlaggyDb"
+    );
+})
 );
 
 var app = builder.Build();
@@ -144,14 +148,14 @@ Create a new flag with:
 - **Key**: Unique identifier (e.g., "new-dashboard", "beta-features")
 - **Enabled**: Toggle on/off
 - **Value**: Optional typed value (string, int, double, etc.)
-- **Description**: Human-readable description
+- **description**: Human-readable description
 
 Example:
 ```
 Key: premium-features
 Enabled: ✓ Yes
 Value: tier-1,tier-2,tier-3
-Description: Premium features for paid users
+description: Premium features for paid users
 ```
 
 #### Update Existing Flag
@@ -180,9 +184,9 @@ The dashboard includes a full user management interface (accessible via `/flaggy
 #### Create New User
 
 Add users with:
-- **Username**: Unique username
+- **username**: Unique username
 - **Password**: Securely hashed with BCrypt
-- **Email**: Optional email address
+- **email**: Optional email address
 
 #### Update User
 
@@ -204,7 +208,7 @@ The dashboard uses secure cookie-based authentication:
 - Database-backed user storage
 
 Default credentials (if no users exist):
-- **Username**: admin
+- **username**: admin
 - **Password**: admin
 
 **Important**: Change default credentials immediately in production!
@@ -390,14 +394,18 @@ app.Run();
 Production setup with MySQL and custom route:
 
 ```csharp
-using Flaggy.Provider.MySQL.Extensions;
+using Flaggy.Extensions;
 using Flaggy.UI.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // MySQL provider
-builder.Services.AddFlaggyMySql(
-    connectionString: builder.Configuration.GetConnectionString("FlaggyDb"),
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: builder.Configuration.GetConnectionString("FlaggyDb"
+    );
+}),
     cacheExpiration: TimeSpan.FromMinutes(10)
 );
 
@@ -418,7 +426,7 @@ app.Run();
 Multi-tenant setup with role-based authorization:
 
 ```csharp
-using Flaggy.Provider.PostgreSQL.Extensions;
+using Flaggy.Extensions;
 using Flaggy.UI.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -428,8 +436,12 @@ builder.Services.AddAuthentication(/* your auth config */);
 builder.Services.AddAuthorization();
 
 // PostgreSQL provider
-builder.Services.AddFlaggyPostgreSql(
-    connectionString: builder.Configuration.GetConnectionString("FlaggyDb")
+builder.Services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(
+        connectionString: builder.Configuration.GetConnectionString("FlaggyDb"
+    );
+})
 );
 
 var app = builder.Build();
@@ -594,10 +606,13 @@ app.UseFlaggyUI();
 
 ```csharp
 // Ensure user table exists (auto-migration enabled)
-builder.Services.AddFlaggyMySql(
-    connectionString: connectionString,
-    autoMigrate: true  // Creates user table
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: connectionString,
+        autoMigrate: true // Creates user table
+    );
+});
 ```
 
 ### Custom Route Not Working
@@ -707,9 +722,13 @@ builder.Services.AddFlaggy(
 Enable connection pooling for database providers:
 
 ```csharp
-builder.Services.AddFlaggyMySql(
-    connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;Pooling=true;MinimumPoolSize=5;MaximumPoolSize=20;"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;Pooling=true;MinimumPoolSize=5;MaximumPoolSize=20;"
+
+    );
+});
 ```
 
 ### 3. Load Testing

@@ -76,25 +76,37 @@ builder.Services.AddFlaggy(
 Memory cache works with all database providers:
 
 ```csharp
-using Flaggy.Provider.MySQL.Extensions;
+using Flaggy.Extensions;
 using Flaggy.Enums;
 
 // MySQL with MemoryCache (default)
-builder.Services.AddFlaggyMySql(
-    connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;",
-    cacheExpiration: TimeSpan.FromMinutes(5)
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;"
+    );
+    options.UseMemoryCache(TimeSpan.FromMinutes(5);
+})
 );
 
 // PostgreSQL with MemoryCache
-builder.Services.AddFlaggyPostgreSql(
-    connectionString: "Host=localhost;Database=myapp;Username=postgres;Password=pass",
-    cacheExpiration: TimeSpan.FromMinutes(5)
+builder.Services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(
+        connectionString: "Host=localhost;Database=myapp;username=postgres;Password=pass"
+    );
+    options.UseMemoryCache(TimeSpan.FromMinutes(5);
+})
 );
 
 // MS SQL with MemoryCache
-builder.Services.AddFlaggyMsSql(
-    connectionString: "Server=localhost;Database=myapp;User Id=sa;Password=pass;TrustServerCertificate=True",
-    cacheExpiration: TimeSpan.FromMinutes(5)
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMsSql(
+        connectionString: "Server=localhost;Database=myapp;User Id=sa;Password=pass;TrustServerCertificate=True"
+    );
+    options.UseMemoryCache(TimeSpan.FromMinutes(5);
+})
 );
 ```
 
@@ -163,7 +175,7 @@ builder.Services.AddFlaggy(
 );
 ```
 
-#### Username and Password (Redis 6+)
+#### username and Password (Redis 6+)
 
 ```csharp
 builder.Services.AddFlaggy(
@@ -209,14 +221,18 @@ builder.Services.AddFlaggy(
 Redis cache works seamlessly with all database providers:
 
 ```csharp
-using Flaggy.Provider.MySQL.Extensions;
+using Flaggy.Extensions;
 using Flaggy.Enums;
 using Microsoft.Extensions.DependencyInjection;
 
 // MySQL with Redis cache
-builder.Services.AddFlaggyMySql(
-    connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;"
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;"
+
+    );
+});
 
 builder.Services.AddFlaggy(
     provider: sp.GetRequiredService<IFeatureFlagProvider>(),
@@ -306,7 +322,7 @@ public class MyService
         var flag = await _flagService.GetFlagAsync("new-feature");
 
         // Update flag
-        flag.IsEnabled = true;
+        flag.is_enabled = true;
         await _flagService.UpdateFlagAsync(flag);
 
         // Cache is automatically invalidated
@@ -386,7 +402,7 @@ cacheExpiration: TimeSpan.FromHours(1)
 ```csharp
 // Efficient: Single cache lookup
 var allFlags = await flagService.GetAllFlagsAsync();
-var enabledFlags = allFlags.Where(f => f.IsEnabled).ToList();
+var enabledFlags = allFlags.Where(f => f.is_enabled).ToList();
 
 // Less efficient: Multiple cache lookups
 var flag1 = await flagService.GetFlagAsync("feature-1");
@@ -498,7 +514,7 @@ Each microservice can share the same Redis cache for consistent feature flags ac
 ```csharp
 // Verify cache invalidation after update
 var flag = await flagService.GetFlagAsync("test-flag");
-flag.IsEnabled = true;
+flag.is_enabled = true;
 var updated = await flagService.UpdateFlagAsync(flag);
 if (updated)
 {

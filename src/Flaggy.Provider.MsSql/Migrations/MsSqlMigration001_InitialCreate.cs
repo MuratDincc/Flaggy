@@ -23,12 +23,12 @@ public class MsSqlMigration001_InitialCreate : IMigration
         var createFlagsTableSql = $@"IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[{_tableName}]') AND type in (N'U'))
         BEGIN
             CREATE TABLE [{_tableName}] (
-                [Key] NVARCHAR(255) PRIMARY KEY,
-                IsEnabled BIT NOT NULL DEFAULT 0,
-                [Value] NVARCHAR(MAX) NULL,
-                Description NVARCHAR(MAX) NULL,
-                CreatedAt DATETIME2 NULL,
-                UpdatedAt DATETIME2 NULL
+                [key] NVARCHAR(255) PRIMARY KEY,
+                is_enabled BIT NOT NULL DEFAULT 0,
+                [value] NVARCHAR(MAX) NULL,
+                description NVARCHAR(MAX) NULL,
+                created_at DATETIME2 NULL,
+                updated_at DATETIME2 NULL
             )
         END";
         await connection.ExecuteAsync(createFlagsTableSql);
@@ -39,18 +39,18 @@ public class MsSqlMigration001_InitialCreate : IMigration
             IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[users]') AND type in (N'U'))
             BEGIN
                 CREATE TABLE [users] (
-                    Username NVARCHAR(255) PRIMARY KEY,
-                    PasswordHash NVARCHAR(500) NOT NULL,
-                    Email NVARCHAR(255) NULL,
-                    CreatedAt DATETIME2 NULL,
-                    UpdatedAt DATETIME2 NULL
+                    username NVARCHAR(255) PRIMARY KEY,
+                    password_hash NVARCHAR(500) NOT NULL,
+                    email NVARCHAR(255) NULL,
+                    created_at DATETIME2 NULL,
+                    updated_at DATETIME2 NULL
                 )
             END;
 
             -- Insert default admin user only if users table is empty
             IF NOT EXISTS (SELECT 1 FROM [users])
             BEGIN
-                INSERT INTO [users] (Username, PasswordHash, Email, CreatedAt, UpdatedAt)
+                INSERT INTO [users] (username, password_hash, email, created_at, updated_at)
                 VALUES ('admin', @PasswordHash, NULL, GETUTCDATE(), GETUTCDATE())
             END
         ";

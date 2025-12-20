@@ -35,10 +35,10 @@
 
 | Package | Description | NuGet |
 |---------|-------------|-------|
-| `Flaggy` | Core library with abstractions, services, MemoryCache, Redis, and UI dashboard | - |
-| `Flaggy.Provider.MySQL` | MySQL storage provider with auto-migration | - |
-| `Flaggy.Provider.PostgreSQL` | PostgreSQL storage provider with auto-migration | - |
-| `Flaggy.Provider.MsSql` | Microsoft SQL Server storage provider with auto-migration | - |
+| `Flaggy` | Core library with abstractions, services, MemoryCache, Redis, and UI dashboard | [![NuGet](https://img.shields.io/nuget/v/Flaggy.svg)](https://www.nuget.org/packages/Flaggy/) |
+| `Flaggy.Provider.MySQL` | MySQL storage provider with auto-migration | [![NuGet](https://img.shields.io/nuget/v/Flaggy.Provider.MySQL.svg)](https://www.nuget.org/packages/Flaggy.Provider.MySQL/) |
+| `Flaggy.Provider.PostgreSQL` | PostgreSQL storage provider with auto-migration | [![NuGet](https://img.shields.io/nuget/v/Flaggy.Provider.PostgreSQL.svg)](https://www.nuget.org/packages/Flaggy.Provider.PostgreSQL/) |
+| `Flaggy.Provider.MsSql` | Microsoft SQL Server storage provider with auto-migration | [![NuGet](https://img.shields.io/nuget/v/Flaggy.Provider.MsSql.svg)](https://www.nuget.org/packages/Flaggy.Provider.MsSql/) |
 
 ## Quick Start
 
@@ -525,20 +525,20 @@ builder.Services.AddFlaggy(new CustomFeatureFlagProvider());
 ```sql
 -- Feature flags table (auto-created by migrations)
 CREATE TABLE feature_flags (
-    `Key` VARCHAR(255) PRIMARY KEY,
-    IsEnabled BOOLEAN NOT NULL DEFAULT FALSE,
-    `Value` TEXT NULL,                           -- Added in Version 2
-    Description TEXT NULL,
-    CreatedAt DATETIME NULL,
-    UpdatedAt DATETIME NULL
+    `key` VARCHAR(255) PRIMARY KEY,
+    is_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    `value` TEXT NULL,
+    description TEXT NULL,
+    created_at DATETIME NULL,
+    updated_at DATETIME NULL
 );
 
 -- Migration version tracking table (auto-created)
 CREATE TABLE flaggy_migrations (
-    Id INT AUTO_INCREMENT PRIMARY KEY,
-    Version INT NOT NULL UNIQUE,
-    Description VARCHAR(500) NOT NULL,
-    AppliedAt DATETIME NOT NULL
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    version INT NOT NULL UNIQUE,
+    description VARCHAR(500) NOT NULL,
+    applied_at DATETIME NOT NULL
 );
 ```
 
@@ -667,16 +667,11 @@ builder.Services.AddFlaggy(
 );
 
 // With MySQL provider
-builder.Services.AddFlaggyMySql(
-    connectionString: "Server=localhost;Database=myapp;User=root;Password=pass;"
-);
-
-builder.Services.AddFlaggy(
-    provider: sp.GetRequiredService<IFeatureFlagProvider>(),
-    cachingProvider: CachingProvider.Redis,
-    redisConnectionString: "localhost:6379,password=mypassword",
-    cacheExpiration: TimeSpan.FromMinutes(10)
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL("Server=localhost;Database=myapp;User=root;Password=pass;");
+    options.UseRedisCache("localhost:6379,password=mypassword", TimeSpan.FromMinutes(10));
+});
 ```
 
 **Supported Redis Connection String Formats:**

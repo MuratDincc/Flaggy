@@ -291,7 +291,12 @@ Create default flags at application startup.
 
 ```csharp
 var builder = WebApplication.CreateBuilder();
-builder.Services.AddFlaggyPostgreSql("Host=localhost;...");
+builder.Services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(
+        connectionString: "Host=localhost;..."
+    );
+});
 
 var app = builder.Build();
 
@@ -300,27 +305,27 @@ await app.SeedFeatureFlagsAsync(
     new FeatureFlag 
     { 
         Key = "new-product-ui", 
-        IsEnabled = false, 
-        Description = "New product page UI" 
+        is_enabled = false, 
+        description = "New product page UI" 
     },
     new FeatureFlag 
     { 
         Key = "maintenance-mode", 
-        IsEnabled = false, 
-        Description = "Put application in maintenance mode" 
+        is_enabled = false, 
+        description = "Put application in maintenance mode" 
     },
     new FeatureFlag 
     { 
         Key = "enable-payment-processing", 
-        IsEnabled = true, 
-        Description = "Enable payment processing (kill switch)" 
+        is_enabled = true, 
+        description = "Enable payment processing (kill switch)" 
     },
     new FeatureFlag 
     { 
         Key = "max-upload-size-mb", 
-        IsEnabled = true, 
+        is_enabled = true, 
         Value = "10",
-        Description = "Maximum upload size in megabytes" 
+        description = "Maximum upload size in megabytes" 
     }
 );
 

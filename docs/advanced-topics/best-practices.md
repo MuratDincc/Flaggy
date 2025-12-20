@@ -9,56 +9,56 @@ This section contains recommended best practices for using the Flaggy feature fl
 ### Use Consistent Naming
 ```csharp
 // Bad - Inconsistent naming styles
-await flagService.IsEnabledAsync("NewFeature");
-await flagService.IsEnabledAsync("beta_mode");
-await flagService.IsEnabledAsync("DARK-MODE");
+await flagService.is_enabledAsync("NewFeature");
+await flagService.is_enabledAsync("beta_mode");
+await flagService.is_enabledAsync("DARK-MODE");
 
 // Good - Consistent kebab-case naming
-await flagService.IsEnabledAsync("new-feature");
-await flagService.IsEnabledAsync("beta-mode");
-await flagService.IsEnabledAsync("dark-mode");
+await flagService.is_enabledAsync("new-feature");
+await flagService.is_enabledAsync("beta-mode");
+await flagService.is_enabledAsync("dark-mode");
 ```
 
 ### Use Descriptive Names
 ```csharp
 // Bad - Vague naming
-await flagService.IsEnabledAsync("feature1");
-await flagService.IsEnabledAsync("temp");
+await flagService.is_enabledAsync("feature1");
+await flagService.is_enabledAsync("temp");
 
 // Good - Clear, descriptive names
-await flagService.IsEnabledAsync("customer-dashboard-v2");
-await flagService.IsEnabledAsync("payment-processor-stripe");
-await flagService.IsEnabledAsync("experimental-search-algorithm");
+await flagService.is_enabledAsync("customer-dashboard-v2");
+await flagService.is_enabledAsync("payment-processor-stripe");
+await flagService.is_enabledAsync("experimental-search-algorithm");
 ```
 
 ### Organize with Prefixes
 ```csharp
 // Group related flags with prefixes
-await flagService.IsEnabledAsync("ui-dark-mode");
-await flagService.IsEnabledAsync("ui-new-header");
-await flagService.IsEnabledAsync("api-rate-limiting");
-await flagService.IsEnabledAsync("api-circuit-breaker");
-await flagService.IsEnabledAsync("feature-premium-analytics");
-await flagService.IsEnabledAsync("feature-export-to-pdf");
+await flagService.is_enabledAsync("ui-dark-mode");
+await flagService.is_enabledAsync("ui-new-header");
+await flagService.is_enabledAsync("api-rate-limiting");
+await flagService.is_enabledAsync("api-circuit-breaker");
+await flagService.is_enabledAsync("feature-premium-analytics");
+await flagService.is_enabledAsync("feature-export-to-pdf");
 ```
 
 ## Flag Management
 
-### Always Provide Descriptions
+### Always Provide descriptions
 ```csharp
 // Bad - No description
 await flagService.CreateFlagAsync(new FeatureFlag
 {
     Key = "new-feature",
-    IsEnabled = false
+    is_enabled = false
 });
 
 // Good - Clear description with context
 await flagService.CreateFlagAsync(new FeatureFlag
 {
     Key = "new-feature",
-    IsEnabled = false,
-    Description = "New product recommendation engine using ML - rolled out to 10% of users starting 2025-01-15"
+    is_enabled = false,
+    description = "New product recommendation engine using ML - rolled out to 10% of users starting 2025-01-15"
 });
 ```
 
@@ -85,7 +85,12 @@ for (int i = 0; i < maxRetries.Value; i++)
 public static async Task Main(string[] args)
 {
     var builder = WebApplication.CreateBuilder(args);
-    builder.Services.AddFlaggyMySql("Server=localhost;Database=myapp;...");
+    builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: "Server=localhost;Database=myapp;..."
+    );
+});
 
     var app = builder.Build();
 
@@ -136,7 +141,7 @@ public class FeatureRolloutService
             "new-checkout-flow",
             value: "beta-10-percent"
         );
-        await _flagService.UpdateFlagDescriptionAsync(
+        await _flagService.UpdateFlagdescriptionAsync(
             "new-checkout-flow",
             "Phase 2: Beta users - 10% rollout"
         );
@@ -149,7 +154,7 @@ public class FeatureRolloutService
             "new-checkout-flow",
             value: "all-users"
         );
-        await _flagService.UpdateFlagDescriptionAsync(
+        await _flagService.UpdateFlagdescriptionAsync(
             "new-checkout-flow",
             "Phase 3: Full production rollout"
         );
@@ -172,13 +177,13 @@ public class FlagCleanupService
         foreach (var flag in allFlags)
         {
             // Remove flags older than 90 days that are disabled
-            if (!flag.IsEnabled &&
-                flag.UpdatedAt.HasValue &&
-                (now - flag.UpdatedAt.Value).TotalDays > 90)
+            if (!flag.is_enabled &&
+                flag.updated_at.HasValue &&
+                (now - flag.updated_at.Value).TotalDays > 90)
             {
                 _logger.LogInformation(
-                    "Removing stale flag: {Key} (last updated: {UpdatedAt})",
-                    flag.Key, flag.UpdatedAt
+                    "Removing stale flag: {Key} (last updated: {updated_at})",
+                    flag.Key, flag.updated_at
                 );
                 await _flagService.DeleteFlagAsync(flag.Key);
             }
@@ -194,7 +199,7 @@ public class FlagCleanupService
 // Bad - No error handling
 public async Task<IActionResult> GetProducts()
 {
-    var useNewApi = await _flagService.IsEnabledAsync("use-new-product-api");
+    var useNewApi = await _flagService.is_enabledAsync("use-new-product-api");
     // Will fail if flag service is down
 }
 
@@ -204,7 +209,7 @@ public async Task<IActionResult> GetProducts()
     bool useNewApi;
     try
     {
-        useNewApi = await _flagService.IsEnabledAsync("use-new-product-api");
+        useNewApi = await _flagService.is_enabledAsync("use-new-product-api");
     }
     catch (Exception ex)
     {
@@ -224,7 +229,7 @@ public class ResilientFeatureFlagService
     private readonly ILogger<ResilientFeatureFlagService> _logger;
     private readonly ConcurrentDictionary<string, (bool value, DateTime expiry)> _localCache = new();
 
-    public async Task<bool> IsEnabledWithFallbackAsync(string key, bool defaultValue = false)
+    public async Task<bool> is_enabledWithFallbackAsync(string key, bool defaultValue = false)
     {
         // Try cache first
         if (_localCache.TryGetValue(key, out var cached) && cached.expiry > DateTime.UtcNow)
@@ -234,7 +239,7 @@ public class ResilientFeatureFlagService
 
         try
         {
-            var isEnabled = await _flagService.IsEnabledAsync(key);
+            var isEnabled = await _flagService.is_enabledAsync(key);
             // Cache for 30 seconds as fallback
             _localCache[key] = (isEnabled, DateTime.UtcNow.AddSeconds(30));
             return isEnabled;
@@ -257,7 +262,7 @@ public async Task ProcessOrders(List<Order> orders)
 {
     foreach (var order in orders)
     {
-        var useNewProcessor = await _flagService.IsEnabledAsync("new-order-processor");
+        var useNewProcessor = await _flagService.is_enabledAsync("new-order-processor");
         // Checking flag thousands of times
     }
 }
@@ -265,7 +270,7 @@ public async Task ProcessOrders(List<Order> orders)
 // Good - Check flag once before loop
 public async Task ProcessOrders(List<Order> orders)
 {
-    var useNewProcessor = await _flagService.IsEnabledAsync("new-order-processor");
+    var useNewProcessor = await _flagService.is_enabledAsync("new-order-processor");
 
     foreach (var order in orders)
     {
@@ -284,12 +289,12 @@ public class FeatureFlagCache
     private readonly IFeatureFlagService _flagService;
     private readonly IMemoryCache _memoryCache;
 
-    public async Task<bool> IsEnabledAsync(string key)
+    public async Task<bool> is_enabledAsync(string key)
     {
         return await _memoryCache.GetOrCreateAsync($"flag_{key}", async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(1);
-            return await _flagService.IsEnabledAsync(key);
+            return await _flagService.is_enabledAsync(key);
         });
     }
 }
@@ -315,7 +320,7 @@ await flagService.CreateFlagAsync(new FeatureFlag
 {
     Key = "api-key",
     Value = "sk_live_12345", // NEVER DO THIS
-    IsEnabled = true
+    is_enabled = true
 });
 
 // Good - Store configuration type, not secrets
@@ -323,8 +328,8 @@ await flagService.CreateFlagAsync(new FeatureFlag
 {
     Key = "payment-provider",
     Value = "stripe", // Just the provider name
-    IsEnabled = true,
-    Description = "Payment provider to use (credentials in secure vault)"
+    is_enabled = true,
+    description = "Payment provider to use (credentials in secure vault)"
 });
 ```
 
@@ -397,11 +402,11 @@ public class FeatureFlagTests
         await _flagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "new-feature",
-            IsEnabled = true
+            is_enabled = true
         });
 
         // Act
-        var result = await _flagService.IsEnabledAsync("new-feature");
+        var result = await _flagService.is_enabledAsync("new-feature");
 
         // Assert
         result.Should().BeTrue();
@@ -433,7 +438,7 @@ public async Task ProcessData_ShouldUseCorrectAlgorithm(bool flagEnabled, string
 ```csharp
 public async Task<IActionResult> ProcessPayment()
 {
-    var useNewProcessor = await _flagService.IsEnabledAsync("new-payment-processor");
+    var useNewProcessor = await _flagService.is_enabledAsync("new-payment-processor");
 
     _logger.LogInformation(
         "Payment processing: using {Processor} (flag: new-payment-processor={Enabled})",
@@ -454,9 +459,9 @@ public class InstrumentedFeatureFlagService
     private readonly IFeatureFlagService _inner;
     private readonly IMetrics _metrics;
 
-    public async Task<bool> IsEnabledAsync(string key, CancellationToken ct = default)
+    public async Task<bool> is_enabledAsync(string key, CancellationToken ct = default)
     {
-        var isEnabled = await _inner.IsEnabledAsync(key, ct);
+        var isEnabled = await _inner.is_enabledAsync(key, ct);
 
         _metrics.Increment("feature_flag.check", new Dictionary<string, string>
         {
@@ -477,14 +482,14 @@ public class InstrumentedFeatureFlagService
 await flagService.CreateFlagAsync(new FeatureFlag
 {
     Key = "checkout-optimization-experiment",
-    IsEnabled = true,
+    is_enabled = true,
     Value = "variant-b",
-    Description = @"A/B test for checkout flow optimization
+    description = @"A/B test for checkout flow optimization
         - Owner: payments-team@company.com
         - Jira: PAY-1234
         - Start Date: 2025-01-15
         - Expected End Date: 2025-02-15
-        - Rollback Plan: Set IsEnabled=false
+        - Rollback Plan: Set is_enabled=false
         - Success Criteria: 5% increase in conversion"
 });
 ```

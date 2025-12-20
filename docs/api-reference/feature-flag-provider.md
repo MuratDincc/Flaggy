@@ -31,7 +31,7 @@ var provider = serviceProvider.GetRequiredService<IFeatureFlagProvider>();
 var flag = await provider.GetFlagAsync("feature-key");
 if (flag != null)
 {
-    Console.WriteLine($"Flag: {flag.Key}, Enabled: {flag.IsEnabled}");
+    Console.WriteLine($"Flag: {flag.Key}, Enabled: {flag.is_enabled}");
 }
 ```
 
@@ -62,7 +62,7 @@ var provider = serviceProvider.GetRequiredService<IFeatureFlagProvider>();
 var allFlags = await provider.GetAllFlagsAsync();
 foreach (var flag in allFlags)
 {
-    Console.WriteLine($"Key: {flag.Key}, Enabled: {flag.IsEnabled}");
+    Console.WriteLine($"Key: {flag.Key}, Enabled: {flag.is_enabled}");
 }
 ```
 
@@ -96,8 +96,8 @@ var provider = serviceProvider.GetRequiredService<IFeatureFlagProvider>();
 var newFlag = new FeatureFlag
 {
     Key = "beta-feature",
-    IsEnabled = false,
-    Description = "Beta feature for testing",
+    is_enabled = false,
+    description = "Beta feature for testing",
     Value = null
 };
 
@@ -106,7 +106,7 @@ bool created = await provider.CreateFlagAsync(newFlag);
 
 **Implementation Notes:**
 - Should return false if a flag with the same key already exists
-- CreatedAt/UpdatedAt timestamps should be set by the provider
+- created_at/updated_at timestamps should be set by the provider
 - Each provider implementation may have different behavior for duplicate keys
 
 ---
@@ -132,7 +132,7 @@ var provider = serviceProvider.GetRequiredService<IFeatureFlagProvider>();
 var flag = await provider.GetFlagAsync("beta-feature");
 if (flag != null)
 {
-    flag.IsEnabled = true;
+    flag.is_enabled = true;
     flag.Value = "production-ready";
 
     bool updated = await provider.UpdateFlagAsync(flag);
@@ -140,8 +140,8 @@ if (flag != null)
 ```
 
 **Implementation Notes:**
-- UpdatedAt timestamp should be updated by the provider
-- Should preserve CreatedAt timestamp
+- updated_at timestamp should be updated by the provider
+- Should preserve created_at timestamp
 - Return false if the flag key doesn't exist
 
 ---
@@ -203,7 +203,12 @@ services.AddFlaggy(options =>
 Stores flags in a MySQL database.
 
 ```csharp
-services.AddFlaggyMySql("Server=localhost;Database=flaggy;User=root;Password=password");
+services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: "Server=localhost;Database=flaggy;User=root;Password=password"
+    );
+});
 ```
 
 **Characteristics:**
@@ -217,7 +222,12 @@ services.AddFlaggyMySql("Server=localhost;Database=flaggy;User=root;Password=pas
 Stores flags in a PostgreSQL database.
 
 ```csharp
-services.AddFlaggyPostgreSql("Host=localhost;Database=flaggy;Username=user;Password=password");
+services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(
+        connectionString: "Host=localhost;Database=flaggy;username=user;Password=password"
+    );
+});
 ```
 
 **Characteristics:**
@@ -307,7 +317,7 @@ var flag = await provider.GetFlagAsync("feature");
 
 // Using Service (cached, with extensions)
 var service = serviceProvider.GetRequiredService<IFeatureFlagService>();
-var enabled = await service.IsEnabledAsync("feature");
+var enabled = await service.is_enabledAsync("feature");
 bool toggled = await service.ToggleFlagAsync("feature");
 ```
 

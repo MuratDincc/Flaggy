@@ -6,12 +6,12 @@
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[feature_flags]') AND type in (N'U'))
 BEGIN
     CREATE TABLE [feature_flags] (
-        [Key] NVARCHAR(255) PRIMARY KEY,
-        IsEnabled BIT NOT NULL DEFAULT 0,
-        [Value] NVARCHAR(MAX) NULL,
-        Description NVARCHAR(MAX) NULL,
-        CreatedAt DATETIME2 NULL,
-        UpdatedAt DATETIME2 NULL
+        [key] NVARCHAR(255) PRIMARY KEY,
+        is_enabled BIT NOT NULL DEFAULT 0,
+        [value] NVARCHAR(MAX) NULL,
+        description NVARCHAR(MAX) NULL,
+        created_at DATETIME2 NULL,
+        updated_at DATETIME2 NULL
     )
 END
 
@@ -19,11 +19,11 @@ END
 IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[users]') AND type in (N'U'))
 BEGIN
     CREATE TABLE [users] (
-        Username NVARCHAR(255) PRIMARY KEY,
-        PasswordHash NVARCHAR(500) NOT NULL,
-        Email NVARCHAR(255) NULL,
-        CreatedAt DATETIME2 NULL,
-        UpdatedAt DATETIME2 NULL
+        username NVARCHAR(255) PRIMARY KEY,
+        password_hash NVARCHAR(500) NOT NULL,
+        email NVARCHAR(255) NULL,
+        created_at DATETIME2 NULL,
+        updated_at DATETIME2 NULL
     )
 END;
 
@@ -32,6 +32,6 @@ END;
 -- IMPORTANT: Change this password after first login for security!
 IF NOT EXISTS (SELECT 1 FROM [users])
 BEGIN
-    INSERT INTO [users] (Username, PasswordHash, Email, CreatedAt, UpdatedAt)
+    INSERT INTO [users] (username, password_hash, email, created_at, updated_at)
     VALUES ('admin', '$2a$11$N9qo8uLOickgx2ZMRZoMye7dARzu/ijZy7f5pLB8C9CKZ3POCJo5u', NULL, GETUTCDATE(), GETUTCDATE())
 END

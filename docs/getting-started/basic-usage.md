@@ -27,7 +27,12 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddFlaggy(options =>
 {
-    options.UseMySQL(connectionString);
+    options.UseMySQL(
+        connectionString: connectionString,
+        tableName: "feature_flags",        // optional
+        userTableName: "users",            // optional
+        autoMigrate: true                  // optional
+    );
     options.UseMemoryCache(TimeSpan.FromMinutes(5));
 });
 
@@ -400,10 +405,15 @@ The web UI allows you to:
 ### Basic CRUD Operations
 
 ```csharp
+using Flaggy.Extensions;
 using Flaggy.Models;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddFlaggyMySql(connectionString);
+
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(connectionString: connectionString);
+});
 
 var app = builder.Build();
 
@@ -510,10 +520,15 @@ await initializer.CreateFlag("maintenance-mode")
 Initialize your application with default flags:
 
 ```csharp
+using Flaggy.Extensions;
 using Flaggy.Helpers;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddFlaggyPostgreSql(connectionString);
+
+builder.Services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(connectionString: connectionString);
+});
 
 var app = builder.Build();
 

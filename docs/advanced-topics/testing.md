@@ -60,15 +60,15 @@ public class FeatureFlagFixture : IAsyncLifetime
         await FlagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "test-feature",
-            IsEnabled = true,
-            Description = "Test feature flag"
+            is_enabled = true,
+            description = "Test feature flag"
         });
 
         await FlagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "disabled-feature",
-            IsEnabled = false,
-            Description = "Disabled test feature"
+            is_enabled = false,
+            description = "Disabled test feature"
         });
     }
 
@@ -85,9 +85,9 @@ public class MyTests : IClassFixture<FeatureFlagFixture>
     }
 
     [Fact]
-    public async Task TestFeature_IsEnabled()
+    public async Task TestFeature_is_enabled()
     {
-        var isEnabled = await _flagService.IsEnabledAsync("test-feature");
+        var isEnabled = await _flagService.is_enabledAsync("test-feature");
         Assert.True(isEnabled);
     }
 }
@@ -101,44 +101,44 @@ public class MyTests : IClassFixture<FeatureFlagFixture>
 public class FlagEvaluationTests : FeatureFlagTestBase
 {
     [Fact]
-    public async Task IsEnabledAsync_WhenFlagExists_ReturnsCorrectState()
+    public async Task is_enabledAsync_WhenFlagExists_ReturnsCorrectState()
     {
         // Arrange
         await FlagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "my-feature",
-            IsEnabled = true
+            is_enabled = true
         });
 
         // Act
-        var isEnabled = await FlagService.IsEnabledAsync("my-feature");
+        var isEnabled = await FlagService.is_enabledAsync("my-feature");
 
         // Assert
         Assert.True(isEnabled);
     }
 
     [Fact]
-    public async Task IsEnabledAsync_WhenFlagDoesNotExist_ReturnsFalse()
+    public async Task is_enabledAsync_WhenFlagDoesNotExist_ReturnsFalse()
     {
         // Act
-        var isEnabled = await FlagService.IsEnabledAsync("non-existent-flag");
+        var isEnabled = await FlagService.is_enabledAsync("non-existent-flag");
 
         // Assert
         Assert.False(isEnabled);
     }
 
     [Fact]
-    public async Task IsEnabledAsync_WhenFlagDisabled_ReturnsFalse()
+    public async Task is_enabledAsync_WhenFlagDisabled_ReturnsFalse()
     {
         // Arrange
         await FlagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "disabled-feature",
-            IsEnabled = false
+            is_enabled = false
         });
 
         // Act
-        var isEnabled = await FlagService.IsEnabledAsync("disabled-feature");
+        var isEnabled = await FlagService.is_enabledAsync("disabled-feature");
 
         // Assert
         Assert.False(isEnabled);
@@ -158,7 +158,7 @@ public class FlagValueTests : FeatureFlagTestBase
         await FlagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "api-endpoint",
-            IsEnabled = true,
+            is_enabled = true,
             Value = "https://api.example.com"
         });
 
@@ -176,7 +176,7 @@ public class FlagValueTests : FeatureFlagTestBase
         await FlagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "api-endpoint",
-            IsEnabled = false,
+            is_enabled = false,
             Value = "https://api.example.com"
         });
 
@@ -197,7 +197,7 @@ public class FlagValueTests : FeatureFlagTestBase
         await FlagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "max-retries",
-            IsEnabled = true,
+            is_enabled = true,
             Value = flagValue
         });
 
@@ -218,7 +218,7 @@ public class FlagValueTests : FeatureFlagTestBase
         await FlagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "discount-rate",
-            IsEnabled = true,
+            is_enabled = true,
             Value = flagValue
         });
 
@@ -236,7 +236,7 @@ public class FlagValueTests : FeatureFlagTestBase
         await FlagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "invalid-number",
-            IsEnabled = true,
+            is_enabled = true,
             Value = "not-a-number"
         });
 
@@ -261,9 +261,9 @@ public class FlagCrudTests : FeatureFlagTestBase
         var flag = new FeatureFlag
         {
             Key = "new-feature",
-            IsEnabled = true,
+            is_enabled = true,
             Value = "test-value",
-            Description = "Test description"
+            description = "Test description"
         };
 
         // Act
@@ -275,7 +275,7 @@ public class FlagCrudTests : FeatureFlagTestBase
         var retrieved = await FlagService.GetFlagAsync("new-feature");
         Assert.NotNull(retrieved);
         Assert.Equal("test-value", retrieved.Value);
-        Assert.Equal("Test description", retrieved.Description);
+        Assert.Equal("Test description", retrieved.description);
     }
 
     [Fact]
@@ -285,14 +285,14 @@ public class FlagCrudTests : FeatureFlagTestBase
         await FlagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "existing-flag",
-            IsEnabled = false,
+            is_enabled = false,
             Value = "old-value"
         });
 
         var updatedFlag = new FeatureFlag
         {
             Key = "existing-flag",
-            IsEnabled = true,
+            is_enabled = true,
             Value = "new-value"
         };
 
@@ -303,7 +303,7 @@ public class FlagCrudTests : FeatureFlagTestBase
         Assert.True(result);
 
         var retrieved = await FlagService.GetFlagAsync("existing-flag");
-        Assert.True(retrieved.IsEnabled);
+        Assert.True(retrieved.is_enabled);
         Assert.Equal("new-value", retrieved.Value);
     }
 
@@ -314,7 +314,7 @@ public class FlagCrudTests : FeatureFlagTestBase
         await FlagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "to-delete",
-            IsEnabled = true
+            is_enabled = true
         });
 
         // Act
@@ -357,7 +357,7 @@ public class FlagExtensionTests : FeatureFlagTestBase
         await FlagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "existing",
-            IsEnabled = false,
+            is_enabled = false,
             Value = "original"
         });
 
@@ -381,19 +381,19 @@ public class FlagExtensionTests : FeatureFlagTestBase
         await FlagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "toggle-test",
-            IsEnabled = false
+            is_enabled = false
         });
 
         // Act
         await FlagService.ToggleFlagAsync("toggle-test");
 
         // Assert
-        var isEnabled = await FlagService.IsEnabledAsync("toggle-test");
+        var isEnabled = await FlagService.is_enabledAsync("toggle-test");
         Assert.True(isEnabled);
 
         // Toggle again
         await FlagService.ToggleFlagAsync("toggle-test");
-        isEnabled = await FlagService.IsEnabledAsync("toggle-test");
+        isEnabled = await FlagService.is_enabledAsync("toggle-test");
         Assert.False(isEnabled);
     }
 
@@ -401,9 +401,9 @@ public class FlagExtensionTests : FeatureFlagTestBase
     public async Task GetEnabledFlagsAsync_ReturnsOnlyEnabledFlags()
     {
         // Arrange
-        await FlagService.CreateFlagAsync(new FeatureFlag { Key = "flag1", IsEnabled = true });
-        await FlagService.CreateFlagAsync(new FeatureFlag { Key = "flag2", IsEnabled = false });
-        await FlagService.CreateFlagAsync(new FeatureFlag { Key = "flag3", IsEnabled = true });
+        await FlagService.CreateFlagAsync(new FeatureFlag { Key = "flag1", is_enabled = true });
+        await FlagService.CreateFlagAsync(new FeatureFlag { Key = "flag2", is_enabled = false });
+        await FlagService.CreateFlagAsync(new FeatureFlag { Key = "flag3", is_enabled = true });
 
         // Act
         var enabledFlags = await FlagService.GetEnabledFlagsAsync();
@@ -439,7 +439,7 @@ public class PaymentService
 
     public async Task<PaymentResult> ProcessPaymentAsync(Payment payment)
     {
-        var useNewProcessor = await _flagService.IsEnabledAsync("new-payment-processor");
+        var useNewProcessor = await _flagService.is_enabledAsync("new-payment-processor");
 
         return useNewProcessor
             ? await _newProcessor.ProcessAsync(payment)
@@ -472,7 +472,7 @@ public class PaymentServiceTests
     {
         // Arrange
         _mockFlagService
-            .Setup(x => x.IsEnabledAsync("new-payment-processor", default))
+            .Setup(x => x.is_enabledAsync("new-payment-processor", default))
             .ReturnsAsync(true);
 
         _mockNewProcessor
@@ -495,7 +495,7 @@ public class PaymentServiceTests
     {
         // Arrange
         _mockFlagService
-            .Setup(x => x.IsEnabledAsync("new-payment-processor", default))
+            .Setup(x => x.is_enabledAsync("new-payment-processor", default))
             .ReturnsAsync(false);
 
         _mockLegacyProcessor
@@ -545,7 +545,7 @@ public class FeatureServiceTests
         var result = await service.ProcessDataAsync();
 
         // Assert
-        Assert.Contains(expectedBehavior, result.Description);
+        Assert.Contains(expectedBehavior, result.description);
     }
 }
 ```
@@ -567,7 +567,7 @@ public class ConfigurationServiceTests
         await flagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "max-retries",
-            IsEnabled = true,
+            is_enabled = true,
             Value = "5"
         });
 
@@ -619,7 +619,13 @@ public class DatabaseIntegrationTests : IAsyncLifetime
     public async Task InitializeAsync()
     {
         var services = new ServiceCollection();
-        services.AddFlaggyMySql(_connectionString, autoMigrate: true);
+        services.AddFlaggy(options =>
+{
+    options.UseMySQL(
+        connectionString: _connectionString,
+        autoMigrate: true
+    );
+});
 
         var provider = services.BuildServiceProvider();
         _flagService = provider.GetRequiredService<IFeatureFlagService>();
@@ -649,9 +655,9 @@ public class DatabaseIntegrationTests : IAsyncLifetime
         var flag = new FeatureFlag
         {
             Key = "db-test-flag",
-            IsEnabled = true,
+            is_enabled = true,
             Value = "test-value",
-            Description = "Integration test flag"
+            description = "Integration test flag"
         };
 
         // Act
@@ -661,9 +667,9 @@ public class DatabaseIntegrationTests : IAsyncLifetime
         // Assert
         Assert.NotNull(retrieved);
         Assert.Equal("test-value", retrieved.Value);
-        Assert.Equal("Integration test flag", retrieved.Description);
-        Assert.NotNull(retrieved.CreatedAt);
-        Assert.NotNull(retrieved.UpdatedAt);
+        Assert.Equal("Integration test flag", retrieved.description);
+        Assert.NotNull(retrieved.created_at);
+        Assert.NotNull(retrieved.updated_at);
     }
 }
 ```
@@ -700,26 +706,26 @@ public class CacheBehaviorTests : IAsyncLifetime
         await _flagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "test-flag",
-            IsEnabled = false,
+            is_enabled = false,
             Value = "initial"
         });
 
         // Verify initial state
         var initial = await _flagService.GetFlagAsync("test-flag");
-        Assert.False(initial.IsEnabled);
+        Assert.False(initial.is_enabled);
         Assert.Equal("initial", initial.Value);
 
         // Act - Update flag
         await _flagService.UpdateFlagAsync(new FeatureFlag
         {
             Key = "test-flag",
-            IsEnabled = true,
+            is_enabled = true,
             Value = "updated"
         });
 
         // Assert - Should reflect updated state immediately (cache invalidation)
         var updated = await _flagService.GetFlagAsync("test-flag");
-        Assert.True(updated.IsEnabled);
+        Assert.True(updated.is_enabled);
         Assert.Equal("updated", updated.Value);
     }
 
@@ -727,8 +733,8 @@ public class CacheBehaviorTests : IAsyncLifetime
     public async Task GetAllFlags_PopulatesCache()
     {
         // Arrange
-        await _flagService.CreateFlagAsync(new FeatureFlag { Key = "flag1", IsEnabled = true });
-        await _flagService.CreateFlagAsync(new FeatureFlag { Key = "flag2", IsEnabled = false });
+        await _flagService.CreateFlagAsync(new FeatureFlag { Key = "flag1", is_enabled = true });
+        await _flagService.CreateFlagAsync(new FeatureFlag { Key = "flag2", is_enabled = false });
 
         // Act - First call populates cache
         var flags1 = await _flagService.GetAllFlagsAsync();
@@ -780,7 +786,7 @@ public class FeatureFlaggedEndpointTests : IClassFixture<WebApplicationFactory<P
                         flagService.CreateFlagAsync(new FeatureFlag
                         {
                             Key = "use-new-product-api",
-                            IsEnabled = true
+                            is_enabled = true
                         }).Wait();
 
                         return flagService;
@@ -836,7 +842,7 @@ public class FeatureFlagBuilder
         return this;
     }
 
-    public FeatureFlagBuilder WithDescription(string description)
+    public FeatureFlagBuilder Withdescription(string description)
     {
         _description = description;
         return this;
@@ -847,9 +853,9 @@ public class FeatureFlagBuilder
         return new FeatureFlag
         {
             Key = _key,
-            IsEnabled = _isEnabled,
+            is_enabled = _isEnabled,
             Value = _value,
-            Description = _description
+            description = _description
         };
     }
 
@@ -866,7 +872,7 @@ var flag = await new FeatureFlagBuilder()
     .WithKey("premium-feature")
     .Enabled()
     .WithValue("tier-2")
-    .WithDescription("Premium tier 2 feature")
+    .Withdescription("Premium tier 2 feature")
     .CreateAsync(flagService);
 ```
 
@@ -877,14 +883,14 @@ public class MockFeatureFlagService : IFeatureFlagService
 {
     private readonly Dictionary<string, FeatureFlag> _flags = new();
 
-    public Task<bool> IsEnabledAsync(string key, CancellationToken ct = default)
+    public Task<bool> is_enabledAsync(string key, CancellationToken ct = default)
     {
-        return Task.FromResult(_flags.TryGetValue(key, out var flag) && flag.IsEnabled);
+        return Task.FromResult(_flags.TryGetValue(key, out var flag) && flag.is_enabled);
     }
 
     public Task<string?> GetValueAsync(string key, string? defaultValue = null, CancellationToken ct = default)
     {
-        if (_flags.TryGetValue(key, out var flag) && flag.IsEnabled)
+        if (_flags.TryGetValue(key, out var flag) && flag.is_enabled)
             return Task.FromResult(flag.Value ?? defaultValue);
         return Task.FromResult(defaultValue);
     }
@@ -908,7 +914,7 @@ public class MockFeatureFlagService : IFeatureFlagService
 
     public void SetFlag(string key, bool enabled, string? value = null)
     {
-        _flags[key] = new FeatureFlag { Key = key, IsEnabled = enabled, Value = value };
+        _flags[key] = new FeatureFlag { Key = key, is_enabled = enabled, Value = value };
     }
 
     // Implement other interface methods as needed...
@@ -939,7 +945,7 @@ public class FeatureFlagPerformanceBenchmarks
         _flagService.CreateFlagAsync(new FeatureFlag
         {
             Key = "benchmark-flag",
-            IsEnabled = true,
+            is_enabled = true,
             Value = "test"
         }).Wait();
     }
@@ -947,7 +953,7 @@ public class FeatureFlagPerformanceBenchmarks
     [Benchmark]
     public async Task<bool> CheckFlagEnabled()
     {
-        return await _flagService.IsEnabledAsync("benchmark-flag");
+        return await _flagService.is_enabledAsync("benchmark-flag");
     }
 
     [Benchmark]

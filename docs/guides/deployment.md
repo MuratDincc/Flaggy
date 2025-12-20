@@ -176,7 +176,7 @@ Staging mirrors production as closely as possible for final validation.
 #### Program.cs Setup
 
 ```csharp
-using Flaggy.Provider.MySQL.Extensions;
+using Flaggy.Extensions;
 using Flaggy.Enums;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -185,12 +185,15 @@ if (builder.Environment.IsStaging())
 {
     // Configure MySQL provider
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    builder.Services.AddFlaggyMySql(
-        connectionString: connectionString,
-        tableName: "feature_flags",
-        cacheExpiration: TimeSpan.FromMinutes(5),
-        autoMigrate: true
-    );
+    builder.Services.AddFlaggy(options =>
+    {
+        options.UseMySQL(
+            connectionString: connectionString,
+            tableName: "feature_flags",
+            autoMigrate: true
+        );
+        options.UseMemoryCache(TimeSpan.FromMinutes(5));
+    });
 
     // Configure Redis caching
     var redisConnectionString = builder.Configuration.GetConnectionString("Redis");
@@ -346,32 +349,27 @@ Production deployment requires careful attention to security, performance, and r
 #### Program.cs Setup
 
 ```csharp
-using Flaggy.Provider.MySQL.Extensions;
-using Flaggy.Enums;
+using Flaggy.Extensions;
 using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
 if (builder.Environment.IsProduction())
 {
-    // Configure MySQL provider with production settings
+    // Configure MySQL provider with production settings and Redis caching
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    builder.Services.AddFlaggyMySql(
-        connectionString: connectionString,
-        tableName: "feature_flags",
-        userTableName: "flaggy_users",
-        cacheExpiration: TimeSpan.FromMinutes(10),
-        autoMigrate: false // Run migrations manually in production
-    );
-
-    // Configure Redis with SSL
     var redisConnectionString = builder.Configuration.GetConnectionString("Redis");
-    builder.Services.AddFlaggy(
-        provider: sp => sp.GetRequiredService<IFeatureFlagProvider>(),
-        cachingProvider: CachingProvider.Redis,
-        redisConnectionString: redisConnectionString,
-        cacheExpiration: TimeSpan.FromMinutes(10)
-    );
+
+    builder.Services.AddFlaggy(options =>
+    {
+        options.UseMySQL(
+            connectionString: connectionString,
+            tableName: "feature_flags",
+            userTableName: "flaggy_users",
+            autoMigrate: false // Run migrations manually in production
+        );
+        options.UseRedisCache(redisConnectionString, TimeSpan.FromMinutes(10));
+    });
 
     // Configure health checks
     builder.Services.AddHealthChecks()
@@ -598,12 +596,11 @@ if (builder.Environment.IsProduction())
         .Replace("${REDIS_PASSWORD}", redisPassword);
 
     // Configure Flaggy
-    builder.Services.AddFlaggyMySql(connectionString);
-    builder.Services.AddFlaggy(
-        provider: sp => sp.GetRequiredService<IFeatureFlagProvider>(),
-        cachingProvider: CachingProvider.Redis,
-        redisConnectionString: redisConnectionString
-    );
+    builder.Services.AddFlaggy(options =>
+    {
+        options.UseMySQL(connectionString: connectionString);
+        options.UseRedisCache(redisConnectionString, TimeSpan.FromMinutes(10));
+    });
 }
 ```
 
@@ -634,7 +631,10 @@ if (builder.Environment.IsProduction())
     var redisConnectionString = $"{redisSecrets.Host}:{redisSecrets.Port},password={redisSecrets.Password}";
 
     // Configure Flaggy
-    builder.Services.AddFlaggyMySql(connectionString);
+    builder.Services.AddFlaggy(options =>
+    {
+        options.UseMySQL(connectionString: connectionString);
+    });
 }
 ```
 
@@ -1210,10 +1210,11 @@ Console.WriteLine($"Client IP: {clientIp}");
 
 ```csharp
 // Increase cache expiration
-builder.Services.AddFlaggyMySql(
-    connectionString,
-    cacheExpiration: TimeSpan.FromMinutes(15) // Increase from 10 to 15
-);
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMySQL(connectionString: connectionString);
+    options.UseMemoryCache(TimeSpan.FromMinutes(15)); // Increase from 10 to 15
+});
 
 // Check cache hit rate
 public class CacheMetrics
