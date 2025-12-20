@@ -1,0 +1,2310 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A lightweight, database-agnostic feature flag management library for .NET with built-in UI dashboard">
+      
+      
+        <meta name="author" content="Murat Dinç">
+      
+      
+      
+        <link rel="prev" href="../providers/">
+      
+      
+        <link rel="next" href="../dashboard/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.5.3, mkdocs-material-9.5.17">
+    
+    
+      
+        <title>Caching - Flaggy</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.bcfcd587.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#caching" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Flaggy" class="md-header__button md-logo" aria-label="Flaggy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54Z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Flaggy
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Caching
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var media,input,key,value,palette=__md_get("__palette");if(palette&&palette.color){"(prefers-color-scheme)"===palette.color.media&&(media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']"),palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent"));for([key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7 0-.24-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91 1.61 0 2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08Z"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/MuratDincc/Flaggy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2023 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81z"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/introduction/" class="md-tabs__link">
+          
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../providers/" class="md-tabs__link">
+          
+  
+  Features
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/basic-examples/" class="md-tabs__link">
+          
+  
+  Examples
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api-reference/feature-flag-service/" class="md-tabs__link">
+          
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../advanced-topics/best-practices/" class="md-tabs__link">
+          
+  
+  Advanced Topics
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/deployment/" class="md-tabs__link">
+          
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Flaggy" class="md-nav__button md-logo" aria-label="Flaggy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54Z"/></svg>
+
+    </a>
+    Flaggy
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/MuratDincc/Flaggy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2023 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81z"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Getting Started
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            Getting Started
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/introduction/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Introduction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Installation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/basic-usage/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Basic Usage
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Features
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Features
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../providers/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Providers
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Caching
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Caching
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      Overview
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#memory-cache-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      Memory Cache (Default)
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Memory Cache (Default)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features" class="md-nav__link">
+    <span class="md-ellipsis">
+      Features
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#basic-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      Basic Configuration
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#custom-cache-expiration" class="md-nav__link">
+    <span class="md-ellipsis">
+      Custom Cache Expiration
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#with-database-providers" class="md-nav__link">
+    <span class="md-ellipsis">
+      With Database Providers
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#redis-cache" class="md-nav__link">
+    <span class="md-ellipsis">
+      Redis Cache
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Redis Cache">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#features_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Features
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#installation" class="md-nav__link">
+    <span class="md-ellipsis">
+      Installation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#basic-configuration_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      Basic Configuration
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#redis-connection-strings" class="md-nav__link">
+    <span class="md-ellipsis">
+      Redis Connection Strings
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Redis Connection Strings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#no-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      No Authentication
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#password-authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      Password Authentication
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#username-and-password-redis-6" class="md-nav__link">
+    <span class="md-ellipsis">
+      username and Password (Redis 6+)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ssltls-connection" class="md-nav__link">
+    <span class="md-ellipsis">
+      SSL/TLS Connection
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#multiple-hosts-cluster" class="md-nav__link">
+    <span class="md-ellipsis">
+      Multiple Hosts (Cluster)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#custom-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      Custom Database
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#with-database-providers_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      With Database Providers
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#redis-key-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      Redis Key Structure
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#redis-configuration-best-practices" class="md-nav__link">
+    <span class="md-ellipsis">
+      Redis Configuration Best Practices
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Redis Configuration Best Practices">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#from-configuration-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      From Configuration File
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#environment-specific-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      Environment-Specific Configuration
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cache-behavior" class="md-nav__link">
+    <span class="md-ellipsis">
+      Cache Behavior
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Cache Behavior">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#automatic-invalidation" class="md-nav__link">
+    <span class="md-ellipsis">
+      Automatic Invalidation
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cache-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      Cache Operations
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#manual-cache-refresh" class="md-nav__link">
+    <span class="md-ellipsis">
+      Manual Cache Refresh
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cache-expiration-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      Cache Expiration Strategy
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#performance-optimization" class="md-nav__link">
+    <span class="md-ellipsis">
+      Performance Optimization
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Performance Optimization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-choose-the-right-cache-duration" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Choose the Right Cache Duration
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-use-getallflagsasync-for-batch-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Use GetAllFlagsAsync() for Batch Operations
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-preload-cache-at-startup" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Preload Cache at Startup
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-monitor-cache-performance" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Monitor Cache Performance
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#distributed-caching-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      Distributed Caching Scenarios
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Distributed Caching Scenarios">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#load-balanced-web-application" class="md-nav__link">
+    <span class="md-ellipsis">
+      Load-Balanced Web Application
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#microservices-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      Microservices Architecture
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      Troubleshooting
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Troubleshooting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cache-not-updating" class="md-nav__link">
+    <span class="md-ellipsis">
+      Cache Not Updating
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#redis-connection-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      Redis Connection Issues
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#high-memory-usage-memorycache" class="md-nav__link">
+    <span class="md-ellipsis">
+      High Memory Usage (MemoryCache)
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stale-cache-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      Stale Cache Data
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#best-practices" class="md-nav__link">
+    <span class="md-ellipsis">
+      Best Practices
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Best Practices">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-choose-the-right-caching-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Choose the Right Caching Strategy
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-set-appropriate-cache-expiration" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Set Appropriate Cache Expiration
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-handle-cache-failures-gracefully" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Handle Cache Failures Gracefully
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-monitor-cache-hit-rate" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Monitor Cache Hit Rate
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-use-separate-redis-databases" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Use Separate Redis Databases
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related-topics" class="md-nav__link">
+    <span class="md-ellipsis">
+      Related Topics
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dashboard/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Dashboard
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-management/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    User Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auto-migration/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Auto Migration
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flag-values/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Flag Values
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../programmatic-api/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Programmatic API
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Examples
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Examples
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/basic-examples/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Basic Examples
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    API Reference
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            API Reference
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api-reference/feature-flag-service/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Feature Flag Service
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api-reference/feature-flag-provider/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Feature Flag Provider
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api-reference/extensions/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Extensions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api-reference/models/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Advanced Topics
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Advanced Topics
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced-topics/best-practices/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Best Practices
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced-topics/testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced-topics/integration/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Integration
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced-topics/performance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Performance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced-topics/custom-providers/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Custom Providers
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Guides
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Guides
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Deployment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migration/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Migration
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Security
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+    <a href="https://github.com/MuratDincc/Flaggy/edit/master/docs/features/caching.md" title="Edit this page" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4v-2m10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1 2.1 2.1Z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="caching">Caching<a class="headerlink" href="#caching" title="Permanent link">&para;</a></h1>
+<p>Flaggy provides flexible and efficient caching strategies to optimize performance and reduce database load. It supports both in-memory caching (using <code>IMemoryCache</code>) and distributed caching (using Redis) for scalable multi-instance deployments.</p>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<p>Caching in Flaggy offers several key benefits:</p>
+<ul>
+<li><strong>Performance</strong>: Reduces database queries by caching frequently accessed flags</li>
+<li><strong>Scalability</strong>: Redis support for distributed scenarios</li>
+<li><strong>Automatic Invalidation</strong>: Cache is automatically cleared when flags are modified</li>
+<li><strong>Configurable Expiration</strong>: Set custom cache duration based on your needs</li>
+<li><strong>Thread-Safe</strong>: All cache operations are thread-safe</li>
+<li><strong>Manual Refresh</strong>: Force cache reload when needed</li>
+</ul>
+<h2 id="memory-cache-default">Memory Cache (Default)<a class="headerlink" href="#memory-cache-default" title="Permanent link">&para;</a></h2>
+<p>Memory cache is the default caching strategy, using ASP.NET Core's built-in <code>IMemoryCache</code>. It's perfect for single-instance applications and provides excellent performance.</p>
+<h3 id="features">Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Built into ASP.NET Core (no additional packages)</li>
+<li>Extremely fast read/write operations</li>
+<li>Automatic memory management</li>
+<li>Per-instance caching (not shared across servers)</li>
+<li>Perfect for development and single-instance production</li>
+</ul>
+<h3 id="basic-configuration">Basic Configuration<a class="headerlink" href="#basic-configuration" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Providers</span><span class="p">;</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">builder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">WebApplication</span><span class="p">.</span><span class="n">CreateBuilder</span><span class="p">(</span><span class="n">args</span><span class="p">);</span>
+
+<span class="c1">// Default: MemoryCache with 5 minutes expiration</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">());</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="n">Build</span><span class="p">();</span>
+<span class="n">app</span><span class="p">.</span><span class="n">Run</span><span class="p">();</span>
+</code></pre></div>
+<h3 id="custom-cache-expiration">Custom Cache Expiration<a class="headerlink" href="#custom-cache-expiration" title="Permanent link">&para;</a></h3>
+<p>Configure a custom expiration time for cached flags:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Enums</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Providers</span><span class="p">;</span>
+
+<span class="c1">// Cache for 10 minutes</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cachingProvider</span><span class="p">:</span><span class="w"> </span><span class="n">CachingProvider</span><span class="p">.</span><span class="n">Memory</span><span class="p">,</span>
+<span class="w">    </span><span class="n">cacheExpiration</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="m">10</span><span class="p">)</span>
+<span class="p">);</span>
+
+<span class="c1">// Cache for 30 seconds (frequent updates)</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cachingProvider</span><span class="p">:</span><span class="w"> </span><span class="n">CachingProvider</span><span class="p">.</span><span class="n">Memory</span><span class="p">,</span>
+<span class="w">    </span><span class="n">cacheExpiration</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromSeconds</span><span class="p">(</span><span class="m">30</span><span class="p">)</span>
+<span class="p">);</span>
+
+<span class="c1">// Cache for 1 hour (infrequent updates)</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cachingProvider</span><span class="p">:</span><span class="w"> </span><span class="n">CachingProvider</span><span class="p">.</span><span class="n">Memory</span><span class="p">,</span>
+<span class="w">    </span><span class="n">cacheExpiration</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromHours</span><span class="p">(</span><span class="m">1</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div>
+<h3 id="with-database-providers">With Database Providers<a class="headerlink" href="#with-database-providers" title="Permanent link">&para;</a></h3>
+<p>Memory cache works with all database providers:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Enums</span><span class="p">;</span>
+
+<span class="c1">// MySQL with MemoryCache (default)</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span><span class="n">options</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">UseMySQL</span><span class="p">(</span>
+<span class="w">        </span><span class="n">connectionString</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Server=localhost;Database=myapp;User=root;Password=pass;&quot;</span>
+<span class="w">    </span><span class="p">);</span>
+<span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">UseMemoryCache</span><span class="p">(</span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="m">5</span><span class="p">);</span>
+<span class="p">})</span>
+<span class="p">);</span>
+
+<span class="c1">// PostgreSQL with MemoryCache</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span><span class="n">options</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">UsePostgreSQL</span><span class="p">(</span>
+<span class="w">        </span><span class="n">connectionString</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Host=localhost;Database=myapp;username=postgres;Password=pass&quot;</span>
+<span class="w">    </span><span class="p">);</span>
+<span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">UseMemoryCache</span><span class="p">(</span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="m">5</span><span class="p">);</span>
+<span class="p">})</span>
+<span class="p">);</span>
+
+<span class="c1">// MS SQL with MemoryCache</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span><span class="n">options</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">UseMsSql</span><span class="p">(</span>
+<span class="w">        </span><span class="n">connectionString</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Server=localhost;Database=myapp;User Id=sa;Password=pass;TrustServerCertificate=True&quot;</span>
+<span class="w">    </span><span class="p">);</span>
+<span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">UseMemoryCache</span><span class="p">(</span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="m">5</span><span class="p">);</span>
+<span class="p">})</span>
+<span class="p">);</span>
+</code></pre></div>
+<h2 id="redis-cache">Redis Cache<a class="headerlink" href="#redis-cache" title="Permanent link">&para;</a></h2>
+<p>Redis cache enables distributed caching for multi-instance deployments. Perfect for load-balanced applications and microservices architectures.</p>
+<h3 id="features_1">Features<a class="headerlink" href="#features_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Distributed caching across multiple instances</li>
+<li>Shared cache for all application servers</li>
+<li>Supports Redis 6+ authentication</li>
+<li>SSL/TLS support</li>
+<li>Configurable database selection</li>
+<li>Automatic serialization/deserialization</li>
+<li>Batch operations for performance</li>
+</ul>
+<h3 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w"> </span>Flaggy.Caching.Redis
+</code></pre></div>
+<h3 id="basic-configuration_1">Basic Configuration<a class="headerlink" href="#basic-configuration_1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Enums</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Providers</span><span class="p">;</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">builder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">WebApplication</span><span class="p">.</span><span class="n">CreateBuilder</span><span class="p">(</span><span class="n">args</span><span class="p">);</span>
+
+<span class="c1">// Simple Redis configuration (no authentication)</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cachingProvider</span><span class="p">:</span><span class="w"> </span><span class="n">CachingProvider</span><span class="p">.</span><span class="n">Redis</span><span class="p">,</span>
+<span class="w">    </span><span class="n">redisConnectionString</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;localhost:6379&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">cacheExpiration</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="m">10</span><span class="p">)</span>
+<span class="p">);</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="n">Build</span><span class="p">();</span>
+<span class="n">app</span><span class="p">.</span><span class="n">Run</span><span class="p">();</span>
+</code></pre></div>
+<h3 id="redis-connection-strings">Redis Connection Strings<a class="headerlink" href="#redis-connection-strings" title="Permanent link">&para;</a></h3>
+<p>Flaggy supports various Redis connection string formats:</p>
+<h4 id="no-authentication">No Authentication<a class="headerlink" href="#no-authentication" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cachingProvider</span><span class="p">:</span><span class="w"> </span><span class="n">CachingProvider</span><span class="p">.</span><span class="n">Redis</span><span class="p">,</span>
+<span class="w">    </span><span class="n">redisConnectionString</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;localhost:6379&quot;</span>
+<span class="p">);</span>
+</code></pre></div>
+<h4 id="password-authentication">Password Authentication<a class="headerlink" href="#password-authentication" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cachingProvider</span><span class="p">:</span><span class="w"> </span><span class="n">CachingProvider</span><span class="p">.</span><span class="n">Redis</span><span class="p">,</span>
+<span class="w">    </span><span class="n">redisConnectionString</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;localhost:6379,password=mypassword&quot;</span>
+<span class="p">);</span>
+</code></pre></div>
+<h4 id="username-and-password-redis-6">username and Password (Redis 6+)<a class="headerlink" href="#username-and-password-redis-6" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cachingProvider</span><span class="p">:</span><span class="w"> </span><span class="n">CachingProvider</span><span class="p">.</span><span class="n">Redis</span><span class="p">,</span>
+<span class="w">    </span><span class="n">redisConnectionString</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;localhost:6379,user=myuser,password=mypassword&quot;</span>
+<span class="p">);</span>
+</code></pre></div>
+<h4 id="ssltls-connection">SSL/TLS Connection<a class="headerlink" href="#ssltls-connection" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cachingProvider</span><span class="p">:</span><span class="w"> </span><span class="n">CachingProvider</span><span class="p">.</span><span class="n">Redis</span><span class="p">,</span>
+<span class="w">    </span><span class="n">redisConnectionString</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;localhost:6380,ssl=true,password=mypassword&quot;</span>
+<span class="p">);</span>
+</code></pre></div>
+<h4 id="multiple-hosts-cluster">Multiple Hosts (Cluster)<a class="headerlink" href="#multiple-hosts-cluster" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cachingProvider</span><span class="p">:</span><span class="w"> </span><span class="n">CachingProvider</span><span class="p">.</span><span class="n">Redis</span><span class="p">,</span>
+<span class="w">    </span><span class="n">redisConnectionString</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;server1:6379,server2:6379,password=mypassword&quot;</span>
+<span class="p">);</span>
+</code></pre></div>
+<h4 id="custom-database">Custom Database<a class="headerlink" href="#custom-database" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cachingProvider</span><span class="p">:</span><span class="w"> </span><span class="n">CachingProvider</span><span class="p">.</span><span class="n">Redis</span><span class="p">,</span>
+<span class="w">    </span><span class="n">redisConnectionString</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;localhost:6379,password=mypassword&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">redisDatabase</span><span class="p">:</span><span class="w"> </span><span class="m">2</span><span class="w">  </span><span class="c1">// Use database 2 instead of default (0)</span>
+<span class="p">);</span>
+</code></pre></div>
+<h3 id="with-database-providers_1">With Database Providers<a class="headerlink" href="#with-database-providers_1" title="Permanent link">&para;</a></h3>
+<p>Redis cache works seamlessly with all database providers:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Enums</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Microsoft.Extensions.DependencyInjection</span><span class="p">;</span>
+
+<span class="c1">// MySQL with Redis cache</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span><span class="n">options</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">options</span><span class="p">.</span><span class="n">UseMySQL</span><span class="p">(</span>
+<span class="w">        </span><span class="n">connectionString</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Server=localhost;Database=myapp;User=root;Password=pass;&quot;</span>
+
+<span class="w">    </span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="n">sp</span><span class="p">.</span><span class="n">GetRequiredService</span><span class="o">&lt;</span><span class="n">IFeatureFlagProvider</span><span class="o">&gt;</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cachingProvider</span><span class="p">:</span><span class="w"> </span><span class="n">CachingProvider</span><span class="p">.</span><span class="n">Redis</span><span class="p">,</span>
+<span class="w">    </span><span class="n">redisConnectionString</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;localhost:6379,password=mypassword&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">cacheExpiration</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="m">10</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div>
+<h3 id="redis-key-structure">Redis Key Structure<a class="headerlink" href="#redis-key-structure" title="Permanent link">&para;</a></h3>
+<p>Flaggy uses a consistent key naming pattern in Redis:</p>
+<ul>
+<li>Individual flags: <code>flaggy:flag:{key}</code></li>
+<li>All flags collection: <code>flaggy:all-flags</code></li>
+<li>Key set tracking: <code>flaggy:keys</code></li>
+</ul>
+<p>Example Redis keys:</p>
+<div class="highlight"><pre><span></span><code>flaggy:flag:new-feature
+flaggy:flag:beta-mode
+flaggy:flag:dark-theme
+flaggy:all-flags
+flaggy:keys
+</code></pre></div>
+<h3 id="redis-configuration-best-practices">Redis Configuration Best Practices<a class="headerlink" href="#redis-configuration-best-practices" title="Permanent link">&para;</a></h3>
+<h4 id="from-configuration-file">From Configuration File<a class="headerlink" href="#from-configuration-file" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="c1">// appsettings.json</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="s">&quot;Redis&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="s">&quot;ConnectionString&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;localhost:6379,password=mypassword&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;Database&quot;</span><span class="p">:</span><span class="w"> </span><span class="m">0</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="s">&quot;Flaggy&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="s">&quot;CacheExpiration&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;00:10:00&quot;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Program.cs</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cachingProvider</span><span class="p">:</span><span class="w"> </span><span class="n">CachingProvider</span><span class="p">.</span><span class="n">Redis</span><span class="p">,</span>
+<span class="w">    </span><span class="n">redisConnectionString</span><span class="p">:</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="n">Configuration</span><span class="p">[</span><span class="s">&quot;Redis:ConnectionString&quot;</span><span class="p">],</span>
+<span class="w">    </span><span class="n">redisDatabase</span><span class="p">:</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="n">Configuration</span><span class="p">.</span><span class="n">GetValue</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">&quot;Redis:Database&quot;</span><span class="p">),</span>
+<span class="w">    </span><span class="n">cacheExpiration</span><span class="p">:</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="n">Configuration</span><span class="p">.</span><span class="n">GetValue</span><span class="o">&lt;</span><span class="n">TimeSpan</span><span class="o">&gt;</span><span class="p">(</span><span class="s">&quot;Flaggy:CacheExpiration&quot;</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div>
+<h4 id="environment-specific-configuration">Environment-Specific Configuration<a class="headerlink" href="#environment-specific-configuration" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">redisConnectionString</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="n">Environment</span><span class="p">.</span><span class="n">IsDevelopment</span><span class="p">()</span>
+<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="s">&quot;localhost:6379&quot;</span><span class="w">  </span><span class="c1">// Local Redis for development</span>
+<span class="w">    </span><span class="p">:</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="n">Configuration</span><span class="p">.</span><span class="n">GetConnectionString</span><span class="p">(</span><span class="s">&quot;Redis&quot;</span><span class="p">);</span><span class="w">  </span><span class="c1">// Production Redis</span>
+
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cachingProvider</span><span class="p">:</span><span class="w"> </span><span class="n">CachingProvider</span><span class="p">.</span><span class="n">Redis</span><span class="p">,</span>
+<span class="w">    </span><span class="n">redisConnectionString</span><span class="p">:</span><span class="w"> </span><span class="n">redisConnectionString</span>
+<span class="p">);</span>
+</code></pre></div>
+<h2 id="cache-behavior">Cache Behavior<a class="headerlink" href="#cache-behavior" title="Permanent link">&para;</a></h2>
+<h3 id="automatic-invalidation">Automatic Invalidation<a class="headerlink" href="#automatic-invalidation" title="Permanent link">&para;</a></h3>
+<p>The cache is automatically invalidated when flags are modified:</p>
+<div class="highlight"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">MyService</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">readonly</span><span class="w"> </span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">_flagService</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="nf">MyService</span><span class="p">(</span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">flagService</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">_flagService</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">flagService</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="w"> </span><span class="nf">UpdateFeatureFlag</span><span class="p">()</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Get flag (reads from cache)</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">flag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_flagService</span><span class="p">.</span><span class="n">GetFlagAsync</span><span class="p">(</span><span class="s">&quot;new-feature&quot;</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Update flag</span>
+<span class="w">        </span><span class="n">flag</span><span class="p">.</span><span class="n">is_enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span><span class="p">;</span>
+<span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="n">_flagService</span><span class="p">.</span><span class="n">UpdateFlagAsync</span><span class="p">(</span><span class="n">flag</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// Cache is automatically invalidated</span>
+<span class="w">        </span><span class="c1">// Next read will fetch from database and update cache</span>
+
+<span class="w">        </span><span class="c1">// This will get the updated value</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">updatedFlag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_flagService</span><span class="p">.</span><span class="n">GetFlagAsync</span><span class="p">(</span><span class="s">&quot;new-feature&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="cache-operations">Cache Operations<a class="headerlink" href="#cache-operations" title="Permanent link">&para;</a></h3>
+<p>All CRUD operations trigger appropriate cache updates:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Cache Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CreateFlagAsync()</code></td>
+<td>Adds to cache, invalidates all-flags cache</td>
+</tr>
+<tr>
+<td><code>UpdateFlagAsync()</code></td>
+<td>Updates cache, invalidates all-flags cache</td>
+</tr>
+<tr>
+<td><code>DeleteFlagAsync()</code></td>
+<td>Removes from cache, invalidates all-flags cache</td>
+</tr>
+<tr>
+<td><code>GetFlagAsync()</code></td>
+<td>Reads from cache, falls back to database</td>
+</tr>
+<tr>
+<td><code>GetAllFlagsAsync()</code></td>
+<td>Reads from all-flags cache, falls back to database</td>
+</tr>
+<tr>
+<td><code>RefreshCacheAsync()</code></td>
+<td>Clears and reloads all flags</td>
+</tr>
+</tbody>
+</table>
+<h3 id="manual-cache-refresh">Manual Cache Refresh<a class="headerlink" href="#manual-cache-refresh" title="Permanent link">&para;</a></h3>
+<p>Force a cache refresh when needed:</p>
+<div class="highlight"><pre><span></span><code><span class="n">app</span><span class="p">.</span><span class="n">MapPost</span><span class="p">(</span><span class="s">&quot;/api/flags/refresh&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">flagService</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">RefreshCacheAsync</span><span class="p">();</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Results</span><span class="p">.</span><span class="n">Ok</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;Cache refreshed successfully&quot;</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+<h3 id="cache-expiration-strategy">Cache Expiration Strategy<a class="headerlink" href="#cache-expiration-strategy" title="Permanent link">&para;</a></h3>
+<p>Flaggy uses a combination of absolute and sliding expiration:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Absolute expiration: Cache expires after configured time</span>
+<span class="c1">// Example: 5 minutes after creation</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cacheExpiration</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="m">5</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div>
+<p>The cache refresh logic works as follows:</p>
+<ol>
+<li>First request loads flags from database into cache</li>
+<li>Subsequent requests read from cache (fast)</li>
+<li>After expiration time, cache is automatically refreshed on next request</li>
+<li>CRUD operations immediately update cache</li>
+</ol>
+<h2 id="performance-optimization">Performance Optimization<a class="headerlink" href="#performance-optimization" title="Permanent link">&para;</a></h2>
+<h3 id="1-choose-the-right-cache-duration">1. Choose the Right Cache Duration<a class="headerlink" href="#1-choose-the-right-cache-duration" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">// Frequently changing flags (e.g., A/B tests)</span>
+<span class="n">cacheExpiration</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromSeconds</span><span class="p">(</span><span class="m">30</span><span class="p">)</span>
+
+<span class="c1">// Normal flags (default)</span>
+<span class="n">cacheExpiration</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="m">5</span><span class="p">)</span>
+
+<span class="c1">// Rarely changing flags</span>
+<span class="n">cacheExpiration</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="m">30</span><span class="p">)</span>
+
+<span class="c1">// Static flags (rarely updated in production)</span>
+<span class="n">cacheExpiration</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromHours</span><span class="p">(</span><span class="m">1</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="2-use-getallflagsasync-for-batch-operations">2. Use GetAllFlagsAsync() for Batch Operations<a class="headerlink" href="#2-use-getallflagsasync-for-batch-operations" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">// Efficient: Single cache lookup</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">allFlags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetAllFlagsAsync</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">enabledFlags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">allFlags</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">is_enabled</span><span class="p">).</span><span class="n">ToList</span><span class="p">();</span>
+
+<span class="c1">// Less efficient: Multiple cache lookups</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">flag1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetFlagAsync</span><span class="p">(</span><span class="s">&quot;feature-1&quot;</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">flag2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetFlagAsync</span><span class="p">(</span><span class="s">&quot;feature-2&quot;</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">flag3</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetFlagAsync</span><span class="p">(</span><span class="s">&quot;feature-3&quot;</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="3-preload-cache-at-startup">3. Preload Cache at Startup<a class="headerlink" href="#3-preload-cache-at-startup" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="n">Build</span><span class="p">();</span>
+
+<span class="c1">// Warm up the cache</span>
+<span class="k">using</span><span class="w"> </span><span class="p">(</span><span class="kt">var</span><span class="w"> </span><span class="n">scope</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">app</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">CreateScope</span><span class="p">())</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">flagService</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scope</span><span class="p">.</span><span class="n">ServiceProvider</span><span class="p">.</span><span class="n">GetRequiredService</span><span class="o">&lt;</span><span class="n">IFeatureFlagService</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">RefreshCacheAsync</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="n">app</span><span class="p">.</span><span class="n">Run</span><span class="p">();</span>
+</code></pre></div>
+<h3 id="4-monitor-cache-performance">4. Monitor Cache Performance<a class="headerlink" href="#4-monitor-cache-performance" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">app</span><span class="p">.</span><span class="n">MapGet</span><span class="p">(</span><span class="s">&quot;/api/cache/stats&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">flagService</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetAllFlagsAsync</span><span class="p">();</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetFlagsSummaryAsync</span><span class="p">();</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Results</span><span class="p">.</span><span class="n">Ok</span><span class="p">(</span><span class="k">new</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">TotalFlags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">summary</span><span class="p">.</span><span class="n">TotalCount</span><span class="p">,</span>
+<span class="w">        </span><span class="n">EnabledFlags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">summary</span><span class="p">.</span><span class="n">EnabledCount</span><span class="p">,</span>
+<span class="w">        </span><span class="n">DisabledFlags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">summary</span><span class="p">.</span><span class="n">DisabledCount</span><span class="p">,</span>
+<span class="w">        </span><span class="n">CachedAt</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DateTime</span><span class="p">.</span><span class="n">UtcNow</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+<h2 id="distributed-caching-scenarios">Distributed Caching Scenarios<a class="headerlink" href="#distributed-caching-scenarios" title="Permanent link">&para;</a></h2>
+<h3 id="load-balanced-web-application">Load-Balanced Web Application<a class="headerlink" href="#load-balanced-web-application" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>┌─────────────┐
+│ Load        │
+│ Balancer    │
+└──────┬──────┘
+       │
+       ├─────────┬─────────┬─────────┐
+       │         │         │         │
+   ┌───▼───┐ ┌──▼────┐ ┌──▼────┐ ┌──▼────┐
+   │App    │ │App    │ │App    │ │App    │
+   │Server │ │Server │ │Server │ │Server │
+   │1      │ │2      │ │3      │ │4      │
+   └───┬───┘ └───┬───┘ └───┬───┘ └───┬───┘
+       │         │         │         │
+       └─────────┴────┬────┴─────────┘
+                      │
+              ┌───────▼────────┐
+              │                │
+              │  Redis Cache   │
+              │  (Shared)      │
+              │                │
+              └───────┬────────┘
+                      │
+              ┌───────▼────────┐
+              │                │
+              │   Database     │
+              │   (MySQL/      │
+              │   PostgreSQL)  │
+              │                │
+              └────────────────┘
+</code></pre></div>
+<p>Use Redis cache for this scenario to ensure all servers see consistent flags.</p>
+<h3 id="microservices-architecture">Microservices Architecture<a class="headerlink" href="#microservices-architecture" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>┌──────────┐     ┌──────────┐     ┌──────────┐
+│Service A │     │Service B │     │Service C │
+│(Flaggy)  │     │(Flaggy)  │     │(Flaggy)  │
+└────┬─────┘     └────┬─────┘     └────┬─────┘
+     │                │                │
+     └────────────────┼────────────────┘
+                      │
+              ┌───────▼────────┐
+              │  Redis Cache   │
+              │  (Shared)      │
+              └───────┬────────┘
+                      │
+              ┌───────▼────────┐
+              │   Database     │
+              └────────────────┘
+</code></pre></div>
+<p>Each microservice can share the same Redis cache for consistent feature flags across services.</p>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<h3 id="cache-not-updating">Cache Not Updating<a class="headerlink" href="#cache-not-updating" title="Permanent link">&para;</a></h3>
+<p><strong>Problem</strong>: Changes made through dashboard or API are not reflected.</p>
+<p><strong>Solution</strong>: Ensure cache is properly configured and invalidation is working:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Verify cache invalidation after update</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">flag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetFlagAsync</span><span class="p">(</span><span class="s">&quot;test-flag&quot;</span><span class="p">);</span>
+<span class="n">flag</span><span class="p">.</span><span class="n">is_enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span><span class="p">;</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">updated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">UpdateFlagAsync</span><span class="p">(</span><span class="n">flag</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">updated</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="c1">// Force refresh if needed</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">RefreshCacheAsync</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="redis-connection-issues">Redis Connection Issues<a class="headerlink" href="#redis-connection-issues" title="Permanent link">&para;</a></h3>
+<p><strong>Problem</strong>: Cannot connect to Redis server.</p>
+<p><strong>Solution</strong>: Check connection string and Redis server status:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Test Redis connection</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">StackExchange.Redis</span><span class="p">;</span>
+
+<span class="k">try</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">connection</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ConnectionMultiplexer</span><span class="p">.</span><span class="n">Connect</span><span class="p">(</span><span class="s">&quot;localhost:6379,password=mypassword&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">db</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">connection</span><span class="p">.</span><span class="n">GetDatabase</span><span class="p">();</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="n">PingAsync</span><span class="p">();</span>
+<span class="w">    </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&quot;Redis connection successful&quot;</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">ex</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;Redis connection failed: {ex.Message}&quot;</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="high-memory-usage-memorycache">High Memory Usage (MemoryCache)<a class="headerlink" href="#high-memory-usage-memorycache" title="Permanent link">&para;</a></h3>
+<p><strong>Problem</strong>: Application consuming too much memory.</p>
+<p><strong>Solution</strong>: Reduce cache expiration time:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Shorter cache duration</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cacheExpiration</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromMinutes</span><span class="p">(</span><span class="m">1</span><span class="p">)</span>
+<span class="p">);</span>
+</code></pre></div>
+<h3 id="stale-cache-data">Stale Cache Data<a class="headerlink" href="#stale-cache-data" title="Permanent link">&para;</a></h3>
+<p><strong>Problem</strong>: Cache shows old data after database changes.</p>
+<p><strong>Solution</strong>: Use manual refresh or reduce cache expiration:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Reduce cache expiration</span>
+<span class="n">cacheExpiration</span><span class="p">:</span><span class="w"> </span><span class="n">TimeSpan</span><span class="p">.</span><span class="n">FromSeconds</span><span class="p">(</span><span class="m">30</span><span class="p">)</span>
+
+<span class="c1">// Or force refresh after external changes</span>
+<span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">RefreshCacheAsync</span><span class="p">();</span>
+</code></pre></div>
+<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<h3 id="1-choose-the-right-caching-strategy">1. Choose the Right Caching Strategy<a class="headerlink" href="#1-choose-the-right-caching-strategy" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Single instance app</strong>: Use MemoryCache (default)</li>
+<li><strong>Load-balanced app</strong>: Use Redis</li>
+<li><strong>Microservices</strong>: Use Redis with shared connection</li>
+<li><strong>Development</strong>: Use MemoryCache for simplicity</li>
+</ul>
+<h3 id="2-set-appropriate-cache-expiration">2. Set Appropriate Cache Expiration<a class="headerlink" href="#2-set-appropriate-cache-expiration" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Frequently changing flags</strong>: 30 seconds - 1 minute</li>
+<li><strong>Normal operations</strong>: 5 minutes (default)</li>
+<li><strong>Stable production flags</strong>: 15-30 minutes</li>
+<li><strong>Static configuration flags</strong>: 1 hour</li>
+</ul>
+<h3 id="3-handle-cache-failures-gracefully">3. Handle Cache Failures Gracefully<a class="headerlink" href="#3-handle-cache-failures-gracefully" title="Permanent link">&para;</a></h3>
+<p>Flaggy automatically falls back to the database if cache fails:</p>
+<div class="highlight"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">FeatureFlag</span><span class="o">?&gt;</span><span class="w"> </span><span class="n">GetFlagAsync</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">key</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="c1">// Try cache first</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">cachedFlag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_cache</span><span class="p">.</span><span class="n">GetAsync</span><span class="p">(</span><span class="n">key</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cachedFlag</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="k">null</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">cachedFlag</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Fall back to database</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">flag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_provider</span><span class="p">.</span><span class="n">GetFlagAsync</span><span class="p">(</span><span class="n">key</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">flag</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="k">null</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="n">_cache</span><span class="p">.</span><span class="n">SetAsync</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">flag</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">flag</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="4-monitor-cache-hit-rate">4. Monitor Cache Hit Rate<a class="headerlink" href="#4-monitor-cache-hit-rate" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">// Track cache performance</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">stopwatch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Stopwatch</span><span class="p">.</span><span class="n">StartNew</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">flag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetFlagAsync</span><span class="p">(</span><span class="s">&quot;test-flag&quot;</span><span class="p">);</span>
+<span class="n">stopwatch</span><span class="p">.</span><span class="n">Stop</span><span class="p">();</span>
+
+<span class="c1">// Log slow queries (cache miss)</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">stopwatch</span><span class="p">.</span><span class="n">ElapsedMilliseconds</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="m">10</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">_logger</span><span class="p">.</span><span class="n">LogWarning</span><span class="p">(</span><span class="s">&quot;Slow flag retrieval: {Key} took {Ms}ms&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;test-flag&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">stopwatch</span><span class="p">.</span><span class="n">ElapsedMilliseconds</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="5-use-separate-redis-databases">5. Use Separate Redis Databases<a class="headerlink" href="#5-use-separate-redis-databases" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">// Use different databases for different environments</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">redisDatabase</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="n">Environment</span><span class="p">.</span><span class="n">IsDevelopment</span><span class="p">()</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="m">1</span><span class="p">;</span>
+
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">provider</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">cachingProvider</span><span class="p">:</span><span class="w"> </span><span class="n">CachingProvider</span><span class="p">.</span><span class="n">Redis</span><span class="p">,</span>
+<span class="w">    </span><span class="n">redisConnectionString</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;localhost:6379&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">redisDatabase</span><span class="p">:</span><span class="w"> </span><span class="n">redisDatabase</span>
+<span class="p">);</span>
+</code></pre></div>
+<h2 id="related-topics">Related Topics<a class="headerlink" href="#related-topics" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../providers/">Providers</a> - Configure storage providers</li>
+<li><a href="../programmatic-api/">Programmatic API</a> - CRUD operations and cache invalidation</li>
+<li><a href="../dashboard/">Dashboard</a> - Managing flags through the web UI</li>
+<li><a href="../flag-values/">Flag Values</a> - Working with typed flag values</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var tab,labels=set.querySelector(".tabbed-labels");for(tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12Z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.suggest", "search.share", "toc.integrate", "content.tabs.link", "content.code.annotate", "content.code.copy", "content.tooltips", "content.action.edit"], "search": "../../assets/javascripts/workers/search.b8dbb3d2.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.1e8ae164.min.js"></script>
+      
+    
+  </body>
+</html>

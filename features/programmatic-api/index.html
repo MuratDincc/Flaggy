@@ -1,0 +1,2437 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A lightweight, database-agnostic feature flag management library for .NET with built-in UI dashboard">
+      
+      
+        <meta name="author" content="Murat Dinç">
+      
+      
+      
+        <link rel="prev" href="../flag-values/">
+      
+      
+        <link rel="next" href="../../examples/basic-examples/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.5.3, mkdocs-material-9.5.17">
+    
+    
+      
+        <title>Programmatic API - Flaggy</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.bcfcd587.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#programmatic-api" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Flaggy" class="md-header__button md-logo" aria-label="Flaggy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54Z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Flaggy
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Programmatic API
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var media,input,key,value,palette=__md_get("__palette");if(palette&&palette.color){"(prefers-color-scheme)"===palette.color.media&&(media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']"),palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent"));for([key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7 0-.24-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91 1.61 0 2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08Z"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/MuratDincc/Flaggy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2023 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81z"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/introduction/" class="md-tabs__link">
+          
+  
+  Getting Started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../providers/" class="md-tabs__link">
+          
+  
+  Features
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../examples/basic-examples/" class="md-tabs__link">
+          
+  
+  Examples
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../api-reference/feature-flag-service/" class="md-tabs__link">
+          
+  
+  API Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../advanced-topics/best-practices/" class="md-tabs__link">
+          
+  
+  Advanced Topics
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guides/deployment/" class="md-tabs__link">
+          
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Flaggy" class="md-nav__button md-logo" aria-label="Flaggy" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54Z"/></svg>
+
+    </a>
+    Flaggy
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/MuratDincc/Flaggy" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2023 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81z"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Getting Started
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            Getting Started
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/introduction/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Introduction
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/installation/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Installation
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/basic-usage/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Basic Usage
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Features
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Features
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../providers/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Providers
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../caching/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Caching
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dashboard/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Dashboard
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-management/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    User Management
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../auto-migration/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Auto Migration
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../flag-values/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Flag Values
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Programmatic API
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Programmatic API
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      Overview
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      Core Interface
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#basic-crud-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      Basic CRUD Operations
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Basic CRUD Operations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#creating-flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      Creating Flags
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      Reading Flags
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#updating-flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      Updating Flags
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deleting-flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      Deleting Flags
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#extension-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      Extension Methods
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Extension Methods">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#createflagifnotexistsasync" class="md-nav__link">
+    <span class="md-ellipsis">
+      CreateFlagIfNotExistsAsync
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#upsertflagasync" class="md-nav__link">
+    <span class="md-ellipsis">
+      UpsertFlagAsync
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#enableflagasync-disableflagasync" class="md-nav__link">
+    <span class="md-ellipsis">
+      EnableFlagAsync / DisableFlagAsync
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#toggleflagasync" class="md-nav__link">
+    <span class="md-ellipsis">
+      ToggleFlagAsync
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#updateflagvalueasync" class="md-nav__link">
+    <span class="md-ellipsis">
+      UpdateFlagValueAsync
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#updateflagdescriptionasync" class="md-nav__link">
+    <span class="md-ellipsis">
+      UpdateFlagDescriptionAsync
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#flagexistsasync" class="md-nav__link">
+    <span class="md-ellipsis">
+      FlagExistsAsync
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#getenabledflagsasync-getdisabledflagsasync" class="md-nav__link">
+    <span class="md-ellipsis">
+      GetEnabledFlagsAsync / GetDisabledFlagsAsync
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deleteflagsasync" class="md-nav__link">
+    <span class="md-ellipsis">
+      DeleteFlagsAsync
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deletealldisabledflagsasync" class="md-nav__link">
+    <span class="md-ellipsis">
+      DeleteAllDisabledFlagsAsync
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#getflagssummaryasync" class="md-nav__link">
+    <span class="md-ellipsis">
+      GetFlagsSummaryAsync
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#fluent-builder-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      Fluent Builder API
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Fluent Builder API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#basic-usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      Basic Usage
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#createifnotexistsasync" class="md-nav__link">
+    <span class="md-ellipsis">
+      CreateIfNotExistsAsync
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#upsertasync" class="md-nav__link">
+    <span class="md-ellipsis">
+      UpsertAsync
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fluent-api-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      Fluent API Methods
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#complex-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      Complex Example
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#seeding-flags-at-startup" class="md-nav__link">
+    <span class="md-ellipsis">
+      Seeding Flags at Startup
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Seeding Flags at Startup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#method-1-using-extension-method" class="md-nav__link">
+    <span class="md-ellipsis">
+      Method 1: Using Extension Method
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#method-2-using-initializer" class="md-nav__link">
+    <span class="md-ellipsis">
+      Method 2: Using Initializer
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#method-3-manual-seeding" class="md-nav__link">
+    <span class="md-ellipsis">
+      Method 3: Manual Seeding
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-flags-in-application-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      Using Flags in Application Code
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Using Flags in Application Code">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#in-controllers" class="md-nav__link">
+    <span class="md-ellipsis">
+      In Controllers
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#in-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      In Services
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#in-minimal-apis" class="md-nav__link">
+    <span class="md-ellipsis">
+      In Minimal APIs
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#in-middleware" class="md-nav__link">
+    <span class="md-ellipsis">
+      In Middleware
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#console-application" class="md-nav__link">
+    <span class="md-ellipsis">
+      Console Application
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#best-practices" class="md-nav__link">
+    <span class="md-ellipsis">
+      Best Practices
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Best Practices">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-use-dependency-injection" class="md-nav__link">
+    <span class="md-ellipsis">
+      1. Use Dependency Injection
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-use-extension-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      2. Use Extension Methods
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-provide-default-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      3. Provide Default Values
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-use-fluent-api-for-seeding" class="md-nav__link">
+    <span class="md-ellipsis">
+      4. Use Fluent API for Seeding
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-handle-missing-flags-gracefully" class="md-nav__link">
+    <span class="md-ellipsis">
+      5. Handle Missing Flags Gracefully
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-batch-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      6. Batch Operations
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-cache-aware-operations" class="md-nav__link">
+    <span class="md-ellipsis">
+      7. Cache-Aware Operations
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related-topics" class="md-nav__link">
+    <span class="md-ellipsis">
+      Related Topics
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Examples
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Examples
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/basic-examples/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Basic Examples
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    API Reference
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            API Reference
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api-reference/feature-flag-service/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Feature Flag Service
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api-reference/feature-flag-provider/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Feature Flag Provider
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api-reference/extensions/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Extensions
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api-reference/models/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Models
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Advanced Topics
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Advanced Topics
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced-topics/best-practices/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Best Practices
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced-topics/testing/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Testing
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced-topics/integration/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Integration
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced-topics/performance/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Performance
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced-topics/custom-providers/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Custom Providers
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Guides
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Guides
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/deployment/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Deployment
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/migration/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Migration
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/security/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Security
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+    <a href="https://github.com/MuratDincc/Flaggy/edit/master/docs/features/programmatic-api.md" title="Edit this page" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4v-2m10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1 2.1 2.1Z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="programmatic-api">Programmatic API<a class="headerlink" href="#programmatic-api" title="Permanent link">&para;</a></h1>
+<p>Flaggy provides a comprehensive programmatic API for managing feature flags without using the web dashboard. This includes extension methods, fluent builders, and helper utilities for seamless flag management in code.</p>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<p>The programmatic API offers:</p>
+<ul>
+<li><strong>Full CRUD Operations</strong>: Create, read, update, delete flags</li>
+<li><strong>Extension Methods</strong>: Convenient helpers for common operations</li>
+<li><strong>Fluent Builder API</strong>: Chainable flag configuration</li>
+<li><strong>Seeding Support</strong>: Initialize flags at startup</li>
+<li><strong>Batch Operations</strong>: Manage multiple flags efficiently</li>
+<li><strong>Type-Safe</strong>: Strongly-typed flag operations</li>
+<li><strong>Async/Await</strong>: All operations are asynchronous</li>
+</ul>
+<h2 id="core-interface">Core Interface<a class="headerlink" href="#core-interface" title="Permanent link">&para;</a></h2>
+<p>All flag operations go through <code>IFeatureFlagService</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">interface</span><span class="w"> </span><span class="n">IFeatureFlagService</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="c1">// Query operations</span>
+<span class="w">    </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">IsEnabledAsync</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">cancellationToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">string?</span><span class="o">&gt;</span><span class="w"> </span><span class="n">GetValueAsync</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="kt">string?</span><span class="w"> </span><span class="n">defaultValue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">cancellationToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">T</span><span class="o">?&gt;</span><span class="w"> </span><span class="n">GetValueAsync</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">T</span><span class="o">?</span><span class="w"> </span><span class="n">defaultValue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">null</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">cancellationToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">)</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">struct</span><span class="p">;</span>
+<span class="w">    </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">FeatureFlag</span><span class="o">?&gt;</span><span class="w"> </span><span class="n">GetFlagAsync</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">cancellationToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">IEnumerable</span><span class="o">&lt;</span><span class="n">FeatureFlag</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">GetAllFlagsAsync</span><span class="p">(</span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">cancellationToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// CRUD operations</span>
+<span class="w">    </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">CreateFlagAsync</span><span class="p">(</span><span class="n">FeatureFlag</span><span class="w"> </span><span class="n">flag</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">cancellationToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">UpdateFlagAsync</span><span class="p">(</span><span class="n">FeatureFlag</span><span class="w"> </span><span class="n">flag</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">cancellationToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">DeleteFlagAsync</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">cancellationToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// Cache management</span>
+<span class="w">    </span><span class="n">Task</span><span class="w"> </span><span class="nf">RefreshCacheAsync</span><span class="p">(</span><span class="n">CancellationToken</span><span class="w"> </span><span class="n">cancellationToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="basic-crud-operations">Basic CRUD Operations<a class="headerlink" href="#basic-crud-operations" title="Permanent link">&para;</a></h2>
+<h3 id="creating-flags">Creating Flags<a class="headerlink" href="#creating-flags" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Abstractions</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Models</span><span class="p">;</span>
+
+<span class="k">public</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">FlagManagementService</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">readonly</span><span class="w"> </span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">_flagService</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="nf">FlagManagementService</span><span class="p">(</span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">flagService</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">_flagService</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">flagService</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="w"> </span><span class="nf">CreateNewFlag</span><span class="p">()</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">flag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">FeatureFlag</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">Key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;new-feature&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">IsEnabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">false</span><span class="p">,</span>
+<span class="w">            </span><span class="n">Value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;beta&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">Description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;New feature in beta testing&quot;</span>
+<span class="w">        </span><span class="p">};</span>
+
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">created</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_flagService</span><span class="p">.</span><span class="n">CreateFlagAsync</span><span class="p">(</span><span class="n">flag</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">created</span><span class="p">)</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&quot;Flag created successfully&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="reading-flags">Reading Flags<a class="headerlink" href="#reading-flags" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1">// Get a single flag</span>
+<span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">FeatureFlag</span><span class="o">?&gt;</span><span class="w"> </span><span class="n">GetFlag</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">key</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_flagService</span><span class="p">.</span><span class="n">GetFlagAsync</span><span class="p">(</span><span class="n">key</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// Get all flags</span>
+<span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">IEnumerable</span><span class="o">&lt;</span><span class="n">FeatureFlag</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">GetAllFlags</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_flagService</span><span class="p">.</span><span class="n">GetAllFlagsAsync</span><span class="p">();</span>
+<span class="p">}</span>
+
+<span class="c1">// Check if enabled</span>
+<span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">CheckIfEnabled</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">key</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_flagService</span><span class="p">.</span><span class="n">IsEnabledAsync</span><span class="p">(</span><span class="n">key</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// Get flag value</span>
+<span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">string?</span><span class="o">&gt;</span><span class="w"> </span><span class="n">GetFlagValue</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">key</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_flagService</span><span class="p">.</span><span class="n">GetValueAsync</span><span class="p">(</span><span class="n">key</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="updating-flags">Updating Flags<a class="headerlink" href="#updating-flags" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="w"> </span><span class="nf">UpdateExistingFlag</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">key</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="c1">// Get the flag first</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">flag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_flagService</span><span class="p">.</span><span class="n">GetFlagAsync</span><span class="p">(</span><span class="n">key</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">flag</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="k">null</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&quot;Flag not found&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Modify properties</span>
+<span class="w">    </span><span class="n">flag</span><span class="p">.</span><span class="n">IsEnabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span><span class="p">;</span>
+<span class="w">    </span><span class="n">flag</span><span class="p">.</span><span class="n">Value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;production&quot;</span><span class="p">;</span>
+<span class="w">    </span><span class="n">flag</span><span class="p">.</span><span class="n">Description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;Updated description&quot;</span><span class="p">;</span>
+
+<span class="w">    </span><span class="c1">// Update</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">updated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_flagService</span><span class="p">.</span><span class="n">UpdateFlagAsync</span><span class="p">(</span><span class="n">flag</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">updated</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&quot;Flag updated successfully&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="deleting-flags">Deleting Flags<a class="headerlink" href="#deleting-flags" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="w"> </span><span class="nf">DeleteFlag</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">key</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">deleted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_flagService</span><span class="p">.</span><span class="n">DeleteFlagAsync</span><span class="p">(</span><span class="n">key</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">deleted</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;Flag {key} deleted successfully&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">else</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;Flag {key} not found&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="extension-methods">Extension Methods<a class="headerlink" href="#extension-methods" title="Permanent link">&para;</a></h2>
+<p>Flaggy provides convenient extension methods for common operations:</p>
+<h3 id="createflagifnotexistsasync">CreateFlagIfNotExistsAsync<a class="headerlink" href="#createflagifnotexistsasync" title="Permanent link">&para;</a></h3>
+<p>Creates a flag only if it doesn't already exist:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+
+<span class="c1">// Create flag only if it doesn&#39;t exist</span>
+<span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">CreateFlagIfNotExistsAsync</span><span class="p">(</span>
+<span class="w">    </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;dark-mode&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">isEnabled</span><span class="p">:</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
+<span class="w">    </span><span class="k">value</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;auto&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">description</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Dark mode preference&quot;</span>
+<span class="p">);</span>
+
+<span class="c1">// Safe to call multiple times - won&#39;t fail if flag exists</span>
+<span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">CreateFlagIfNotExistsAsync</span><span class="p">(</span><span class="s">&quot;dark-mode&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">isEnabled</span><span class="p">:</span><span class="w"> </span><span class="k">false</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="upsertflagasync">UpsertFlagAsync<a class="headerlink" href="#upsertflagasync" title="Permanent link">&para;</a></h3>
+<p>Creates or updates a flag (insert or update):</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+
+<span class="c1">// Creates if doesn&#39;t exist, updates if exists</span>
+<span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">UpsertFlagAsync</span><span class="p">(</span>
+<span class="w">    </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;maintenance-mode&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">isEnabled</span><span class="p">:</span><span class="w"> </span><span class="k">false</span><span class="p">,</span>
+<span class="w">    </span><span class="k">value</span><span class="p">:</span><span class="w"> </span><span class="k">null</span><span class="p">,</span>
+<span class="w">    </span><span class="n">description</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Enable maintenance mode&quot;</span>
+<span class="p">);</span>
+
+<span class="c1">// Update the same flag</span>
+<span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">UpsertFlagAsync</span><span class="p">(</span>
+<span class="w">    </span><span class="n">key</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;maintenance-mode&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="n">isEnabled</span><span class="p">:</span><span class="w"> </span><span class="k">true</span>
+<span class="p">);</span>
+</code></pre></div>
+<h3 id="enableflagasync-disableflagasync">EnableFlagAsync / DisableFlagAsync<a class="headerlink" href="#enableflagasync-disableflagasync" title="Permanent link">&para;</a></h3>
+<p>Toggle flag enabled state:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+
+<span class="c1">// Enable a flag</span>
+<span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">EnableFlagAsync</span><span class="p">(</span><span class="s">&quot;new-feature&quot;</span><span class="p">);</span>
+
+<span class="c1">// Disable a flag</span>
+<span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">DisableFlagAsync</span><span class="p">(</span><span class="s">&quot;old-feature&quot;</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="toggleflagasync">ToggleFlagAsync<a class="headerlink" href="#toggleflagasync" title="Permanent link">&para;</a></h3>
+<p>Toggle flag between enabled and disabled:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+
+<span class="c1">// Toggle flag state</span>
+<span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">ToggleFlagAsync</span><span class="p">(</span><span class="s">&quot;beta-features&quot;</span><span class="p">);</span>
+
+<span class="c1">// If was enabled, now disabled</span>
+<span class="c1">// If was disabled, now enabled</span>
+</code></pre></div>
+<h3 id="updateflagvalueasync">UpdateFlagValueAsync<a class="headerlink" href="#updateflagvalueasync" title="Permanent link">&para;</a></h3>
+<p>Update only the value of a flag:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+
+<span class="c1">// Update only the value</span>
+<span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">UpdateFlagValueAsync</span><span class="p">(</span><span class="s">&quot;theme&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;dark&quot;</span><span class="p">);</span>
+
+<span class="c1">// Update to null</span>
+<span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">UpdateFlagValueAsync</span><span class="p">(</span><span class="s">&quot;config&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">null</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="updateflagdescriptionasync">UpdateFlagDescriptionAsync<a class="headerlink" href="#updateflagdescriptionasync" title="Permanent link">&para;</a></h3>
+<p>Update only the description:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+
+<span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">UpdateFlagDescriptionAsync</span><span class="p">(</span>
+<span class="w">    </span><span class="s">&quot;premium-features&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;Premium features for tier-1 and tier-2 users&quot;</span>
+<span class="p">);</span>
+</code></pre></div>
+<h3 id="flagexistsasync">FlagExistsAsync<a class="headerlink" href="#flagexistsasync" title="Permanent link">&para;</a></h3>
+<p>Check if a flag exists:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">FlagExistsAsync</span><span class="p">(</span><span class="s">&quot;new-dashboard&quot;</span><span class="p">))</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&quot;Flag exists&quot;</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="k">else</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&quot;Flag doesn&#39;t exist&quot;</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="getenabledflagsasync-getdisabledflagsasync">GetEnabledFlagsAsync / GetDisabledFlagsAsync<a class="headerlink" href="#getenabledflagsasync-getdisabledflagsasync" title="Permanent link">&para;</a></h3>
+<p>Get filtered lists of flags:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+
+<span class="c1">// Get all enabled flags</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">enabledFlags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetEnabledFlagsAsync</span><span class="p">();</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;Enabled: {enabledFlags.Count()}&quot;</span><span class="p">);</span>
+
+<span class="c1">// Get all disabled flags</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">disabledFlags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetDisabledFlagsAsync</span><span class="p">();</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;Disabled: {disabledFlags.Count()}&quot;</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="deleteflagsasync">DeleteFlagsAsync<a class="headerlink" href="#deleteflagsasync" title="Permanent link">&para;</a></h3>
+<p>Delete multiple flags at once:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+
+<span class="c1">// Delete multiple flags</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">deletedCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">DeleteFlagsAsync</span><span class="p">(</span><span class="k">new</span><span class="p">[]</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="s">&quot;old-feature-1&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;old-feature-2&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;deprecated-flag&quot;</span>
+<span class="p">});</span>
+
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;Deleted {deletedCount} flags&quot;</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="deletealldisabledflagsasync">DeleteAllDisabledFlagsAsync<a class="headerlink" href="#deletealldisabledflagsasync" title="Permanent link">&para;</a></h3>
+<p>Clean up disabled flags:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+
+<span class="c1">// Delete all disabled flags</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">deletedCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">DeleteAllDisabledFlagsAsync</span><span class="p">();</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;Cleaned up {deletedCount} disabled flags&quot;</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="getflagssummaryasync">GetFlagsSummaryAsync<a class="headerlink" href="#getflagssummaryasync" title="Permanent link">&para;</a></h3>
+<p>Get summary statistics:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetFlagsSummaryAsync</span><span class="p">();</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;Total: {summary.TotalCount}&quot;</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;Enabled: {summary.EnabledCount}&quot;</span><span class="p">);</span>
+<span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;Disabled: {summary.DisabledCount}&quot;</span><span class="p">);</span>
+</code></pre></div>
+<h2 id="fluent-builder-api">Fluent Builder API<a class="headerlink" href="#fluent-builder-api" title="Permanent link">&para;</a></h2>
+<p>The fluent API provides a clean, chainable interface for flag creation:</p>
+<h3 id="basic-usage">Basic Usage<a class="headerlink" href="#basic-usage" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Helpers</span><span class="p">;</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">initializer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">FeatureFlagInitializer</span><span class="p">(</span><span class="n">flagService</span><span class="p">);</span>
+
+<span class="c1">// Create an enabled flag</span>
+<span class="k">await</span><span class="w"> </span><span class="n">initializer</span><span class="p">.</span><span class="n">CreateFlag</span><span class="p">(</span><span class="s">&quot;premium-features&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Enabled</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">WithDescription</span><span class="p">(</span><span class="s">&quot;Premium features for paid users&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">WithValue</span><span class="p">(</span><span class="s">&quot;tier-1,tier-2,tier-3&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">CreateAsync</span><span class="p">();</span>
+
+<span class="c1">// Create a disabled flag</span>
+<span class="k">await</span><span class="w"> </span><span class="n">initializer</span><span class="p">.</span><span class="n">CreateFlag</span><span class="p">(</span><span class="s">&quot;maintenance-mode&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Disabled</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">WithDescription</span><span class="p">(</span><span class="s">&quot;Enable maintenance mode&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">CreateAsync</span><span class="p">();</span>
+</code></pre></div>
+<h3 id="createifnotexistsasync">CreateIfNotExistsAsync<a class="headerlink" href="#createifnotexistsasync" title="Permanent link">&para;</a></h3>
+<p>Create only if doesn't exist:</p>
+<div class="highlight"><pre><span></span><code><span class="k">await</span><span class="w"> </span><span class="n">initializer</span><span class="p">.</span><span class="n">CreateFlag</span><span class="p">(</span><span class="s">&quot;dark-theme&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Enabled</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">WithValue</span><span class="p">(</span><span class="s">&quot;auto&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">WithDescription</span><span class="p">(</span><span class="s">&quot;Dark theme preference&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">CreateIfNotExistsAsync</span><span class="p">();</span><span class="w">  </span><span class="c1">// Safe to call multiple times</span>
+</code></pre></div>
+<h3 id="upsertasync">UpsertAsync<a class="headerlink" href="#upsertasync" title="Permanent link">&para;</a></h3>
+<p>Create or update:</p>
+<div class="highlight"><pre><span></span><code><span class="k">await</span><span class="w"> </span><span class="n">initializer</span><span class="p">.</span><span class="n">CreateFlag</span><span class="p">(</span><span class="s">&quot;api-version&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Enabled</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">WithValue</span><span class="p">(</span><span class="s">&quot;v2&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">WithDescription</span><span class="p">(</span><span class="s">&quot;Current API version&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">UpsertAsync</span><span class="p">();</span><span class="w">  </span><span class="c1">// Updates if exists, creates if doesn&#39;t</span>
+</code></pre></div>
+<h3 id="fluent-api-methods">Fluent API Methods<a class="headerlink" href="#fluent-api-methods" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Description</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Enabled()</code></td>
+<td>Set flag as enabled</td>
+<td><code>FlagBuilder</code></td>
+</tr>
+<tr>
+<td><code>Disabled()</code></td>
+<td>Set flag as disabled</td>
+<td><code>FlagBuilder</code></td>
+</tr>
+<tr>
+<td><code>WithValue(string)</code></td>
+<td>Set flag value</td>
+<td><code>FlagBuilder</code></td>
+</tr>
+<tr>
+<td><code>WithDescription(string)</code></td>
+<td>Set flag description</td>
+<td><code>FlagBuilder</code></td>
+</tr>
+<tr>
+<td><code>CreateAsync()</code></td>
+<td>Create flag (fails if exists)</td>
+<td><code>Task&lt;bool&gt;</code></td>
+</tr>
+<tr>
+<td><code>CreateIfNotExistsAsync()</code></td>
+<td>Create only if doesn't exist</td>
+<td><code>Task&lt;bool&gt;</code></td>
+</tr>
+<tr>
+<td><code>UpsertAsync()</code></td>
+<td>Create or update</td>
+<td><code>Task&lt;bool&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="complex-example">Complex Example<a class="headerlink" href="#complex-example" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">initializer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">FeatureFlagInitializer</span><span class="p">(</span><span class="n">flagService</span><span class="p">);</span>
+
+<span class="c1">// Feature rollout flag</span>
+<span class="k">await</span><span class="w"> </span><span class="n">initializer</span><span class="p">.</span><span class="n">CreateFlag</span><span class="p">(</span><span class="s">&quot;new-checkout-flow&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Disabled</span><span class="p">()</span><span class="w">  </span><span class="c1">// Start disabled</span>
+<span class="w">    </span><span class="p">.</span><span class="n">WithValue</span><span class="p">(</span><span class="s">&quot;0.1&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1">// 10% rollout</span>
+<span class="w">    </span><span class="p">.</span><span class="n">WithDescription</span><span class="p">(</span><span class="s">&quot;New checkout flow - gradual rollout&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">CreateIfNotExistsAsync</span><span class="p">();</span>
+
+<span class="c1">// Configuration flag</span>
+<span class="k">await</span><span class="w"> </span><span class="n">initializer</span><span class="p">.</span><span class="n">CreateFlag</span><span class="p">(</span><span class="s">&quot;max-concurrent-users&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Enabled</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">WithValue</span><span class="p">(</span><span class="s">&quot;1000&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">WithDescription</span><span class="p">(</span><span class="s">&quot;Maximum concurrent users allowed&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">UpsertAsync</span><span class="p">();</span>
+
+<span class="c1">// A/B test flag</span>
+<span class="k">await</span><span class="w"> </span><span class="n">initializer</span><span class="p">.</span><span class="n">CreateFlag</span><span class="p">(</span><span class="s">&quot;homepage-variant&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Enabled</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">WithValue</span><span class="p">(</span><span class="s">&quot;variant-b&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">WithDescription</span><span class="p">(</span><span class="s">&quot;Homepage A/B test variant&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">CreateIfNotExistsAsync</span><span class="p">();</span>
+</code></pre></div>
+<h2 id="seeding-flags-at-startup">Seeding Flags at Startup<a class="headerlink" href="#seeding-flags-at-startup" title="Permanent link">&para;</a></h2>
+<h3 id="method-1-using-extension-method">Method 1: Using Extension Method<a class="headerlink" href="#method-1-using-extension-method" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Helpers</span><span class="p">;</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">builder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">WebApplication</span><span class="p">.</span><span class="n">CreateBuilder</span><span class="p">(</span><span class="n">args</span><span class="p">);</span>
+<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">());</span>
+
+<span class="kt">var</span><span class="w"> </span><span class="n">app</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">builder</span><span class="p">.</span><span class="n">Build</span><span class="p">();</span>
+
+<span class="c1">// Seed flags at startup</span>
+<span class="k">await</span><span class="w"> </span><span class="n">app</span><span class="p">.</span><span class="n">SeedFeatureFlagsAsync</span><span class="p">(</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="n">FeatureFlag</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;welcome-banner&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">IsEnabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span><span class="p">,</span><span class="w"> </span><span class="n">Description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;Show welcome banner&quot;</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="n">FeatureFlag</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;new-dashboard&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">IsEnabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">false</span><span class="p">,</span><span class="w"> </span><span class="n">Description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;New dashboard UI&quot;</span><span class="w"> </span><span class="p">},</span>
+<span class="w">    </span><span class="k">new</span><span class="w"> </span><span class="n">FeatureFlag</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">Key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;beta-features&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">IsEnabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">false</span><span class="p">,</span><span class="w"> </span><span class="n">Value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;v1&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">Description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;Beta features&quot;</span><span class="w"> </span><span class="p">}</span>
+<span class="p">);</span>
+
+<span class="n">app</span><span class="p">.</span><span class="n">Run</span><span class="p">();</span>
+</code></pre></div>
+<h3 id="method-2-using-initializer">Method 2: Using Initializer<a class="headerlink" href="#method-2-using-initializer" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Helpers</span><span class="p">;</span>
+
+<span class="k">await</span><span class="w"> </span><span class="n">app</span><span class="p">.</span><span class="n">InitializeFeatureFlagsAsync</span><span class="p">(</span><span class="k">async</span><span class="w"> </span><span class="n">flagService</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">initializer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">FeatureFlagInitializer</span><span class="p">(</span><span class="n">flagService</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="n">initializer</span><span class="p">.</span><span class="n">CreateFlag</span><span class="p">(</span><span class="s">&quot;notifications&quot;</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="n">Enabled</span><span class="p">()</span>
+<span class="w">        </span><span class="p">.</span><span class="n">WithDescription</span><span class="p">(</span><span class="s">&quot;Email notifications&quot;</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="n">CreateIfNotExistsAsync</span><span class="p">();</span>
+
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="n">initializer</span><span class="p">.</span><span class="n">CreateFlag</span><span class="p">(</span><span class="s">&quot;analytics&quot;</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="n">Enabled</span><span class="p">()</span>
+<span class="w">        </span><span class="p">.</span><span class="n">WithValue</span><span class="p">(</span><span class="s">&quot;google-analytics-4&quot;</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="n">WithDescription</span><span class="p">(</span><span class="s">&quot;Analytics provider&quot;</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="n">CreateIfNotExistsAsync</span><span class="p">();</span>
+
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="n">initializer</span><span class="p">.</span><span class="n">CreateFlag</span><span class="p">(</span><span class="s">&quot;feature-preview&quot;</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="n">Disabled</span><span class="p">()</span>
+<span class="w">        </span><span class="p">.</span><span class="n">WithDescription</span><span class="p">(</span><span class="s">&quot;Show feature previews&quot;</span><span class="p">)</span>
+<span class="w">        </span><span class="p">.</span><span class="n">CreateIfNotExistsAsync</span><span class="p">();</span>
+<span class="p">});</span>
+</code></pre></div>
+<h3 id="method-3-manual-seeding">Method 3: Manual Seeding<a class="headerlink" href="#method-3-manual-seeding" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="p">(</span><span class="kt">var</span><span class="w"> </span><span class="n">scope</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">app</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">CreateScope</span><span class="p">())</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">flagService</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">scope</span><span class="p">.</span><span class="n">ServiceProvider</span><span class="p">.</span><span class="n">GetRequiredService</span><span class="o">&lt;</span><span class="n">IFeatureFlagService</span><span class="o">&gt;</span><span class="p">();</span>
+
+<span class="w">    </span><span class="c1">// Define default flags</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">defaultFlags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="p">[]</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="k">new</span><span class="w"> </span><span class="n">FeatureFlag</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">Key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;maintenance-mode&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">IsEnabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">false</span><span class="p">,</span>
+<span class="w">            </span><span class="n">Description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;Enable maintenance mode&quot;</span>
+<span class="w">        </span><span class="p">},</span>
+<span class="w">        </span><span class="k">new</span><span class="w"> </span><span class="n">FeatureFlag</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">Key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;max-upload-size&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">IsEnabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
+<span class="w">            </span><span class="n">Value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;10485760&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">// 10MB in bytes</span>
+<span class="w">            </span><span class="n">Description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;Maximum file upload size&quot;</span>
+<span class="w">        </span><span class="p">},</span>
+<span class="w">        </span><span class="k">new</span><span class="w"> </span><span class="n">FeatureFlag</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">Key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;rate-limit&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">IsEnabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
+<span class="w">            </span><span class="n">Value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;100&quot;</span><span class="p">,</span><span class="w">  </span><span class="c1">// Requests per minute</span>
+<span class="w">            </span><span class="n">Description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;API rate limit per user&quot;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">};</span>
+
+<span class="w">    </span><span class="c1">// Seed flags</span>
+<span class="w">    </span><span class="k">foreach</span><span class="w"> </span><span class="p">(</span><span class="kt">var</span><span class="w"> </span><span class="n">flag</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">defaultFlags</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">CreateFlagIfNotExistsAsync</span><span class="p">(</span>
+<span class="w">            </span><span class="n">flag</span><span class="p">.</span><span class="n">Key</span><span class="p">,</span>
+<span class="w">            </span><span class="n">flag</span><span class="p">.</span><span class="n">IsEnabled</span><span class="p">,</span>
+<span class="w">            </span><span class="n">flag</span><span class="p">.</span><span class="n">Value</span><span class="p">,</span>
+<span class="w">            </span><span class="n">flag</span><span class="p">.</span><span class="n">Description</span>
+<span class="w">        </span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="using-flags-in-application-code">Using Flags in Application Code<a class="headerlink" href="#using-flags-in-application-code" title="Permanent link">&para;</a></h2>
+<h3 id="in-controllers">In Controllers<a class="headerlink" href="#in-controllers" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Microsoft.AspNetCore.Mvc</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Abstractions</span><span class="p">;</span>
+
+<span class="na">[ApiController]</span>
+<span class="na">[Route(&quot;api/[controller]</span><span class="s">&quot;)]</span>
+<span class="k">public</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">ProductsController</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">ControllerBase</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">readonly</span><span class="w"> </span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">_flagService</span><span class="p">;</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">readonly</span><span class="w"> </span><span class="n">IProductService</span><span class="w"> </span><span class="n">_productService</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="nf">ProductsController</span><span class="p">(</span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">flagService</span><span class="p">,</span><span class="w"> </span><span class="n">IProductService</span><span class="w"> </span><span class="n">productService</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">_flagService</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">flagService</span><span class="p">;</span>
+<span class="w">        </span><span class="n">_productService</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">productService</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="na">[HttpGet]</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">IActionResult</span><span class="o">&gt;</span><span class="w"> </span><span class="n">GetProducts</span><span class="p">()</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Check feature flag</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">useNewApi</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_flagService</span><span class="p">.</span><span class="n">IsEnabledAsync</span><span class="p">(</span><span class="s">&quot;new-product-api&quot;</span><span class="p">);</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">useNewApi</span><span class="p">)</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="kt">var</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_productService</span><span class="p">.</span><span class="n">GetProductsV2Async</span><span class="p">();</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nf">Ok</span><span class="p">(</span><span class="n">products</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="k">else</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="kt">var</span><span class="w"> </span><span class="n">products</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_productService</span><span class="p">.</span><span class="n">GetProductsV1Async</span><span class="p">();</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="nf">Ok</span><span class="p">(</span><span class="n">products</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="na">[HttpGet(&quot;pricing&quot;)]</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">IActionResult</span><span class="o">&gt;</span><span class="w"> </span><span class="n">GetPricing</span><span class="p">()</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Get discount rate from flag</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">discountRate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_flagService</span><span class="p">.</span><span class="n">GetValueAsync</span><span class="o">&lt;</span><span class="kt">double</span><span class="o">&gt;</span><span class="p">(</span><span class="s">&quot;discount-rate&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">defaultValue</span><span class="p">:</span><span class="w"> </span><span class="m">0.0</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">basePrice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">99.99</span><span class="p">;</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">finalPrice</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">basePrice</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="m">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">discountRate</span><span class="p">.</span><span class="n">Value</span><span class="p">);</span>
+
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nf">Ok</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">basePrice</span><span class="p">,</span><span class="w"> </span><span class="n">discountRate</span><span class="p">,</span><span class="w"> </span><span class="n">finalPrice</span><span class="w"> </span><span class="p">});</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="in-services">In Services<a class="headerlink" href="#in-services" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">EmailService</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">readonly</span><span class="w"> </span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">_flagService</span><span class="p">;</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">readonly</span><span class="w"> </span><span class="n">IEmailProvider</span><span class="w"> </span><span class="n">_emailProvider</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="nf">EmailService</span><span class="p">(</span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">flagService</span><span class="p">,</span><span class="w"> </span><span class="n">IEmailProvider</span><span class="w"> </span><span class="n">emailProvider</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">_flagService</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">flagService</span><span class="p">;</span>
+<span class="w">        </span><span class="n">_emailProvider</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">emailProvider</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="w"> </span><span class="nf">SendWelcomeEmailAsync</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">email</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Check if email notifications are enabled</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">emailEnabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_flagService</span><span class="p">.</span><span class="n">IsEnabledAsync</span><span class="p">(</span><span class="s">&quot;email-notifications&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">emailEnabled</span><span class="p">)</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="k">return</span><span class="p">;</span><span class="w">  </span><span class="c1">// Skip sending</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// Get email template version</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">templateVersion</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">_flagService</span><span class="p">.</span><span class="n">GetValueAsync</span><span class="p">(</span><span class="s">&quot;email-template&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">defaultValue</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;v1&quot;</span><span class="p">);</span>
+
+<span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="n">_emailProvider</span><span class="p">.</span><span class="n">SendAsync</span><span class="p">(</span><span class="n">email</span><span class="p">,</span><span class="w"> </span><span class="s">$&quot;welcome-{templateVersion}.html&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="in-minimal-apis">In Minimal APIs<a class="headerlink" href="#in-minimal-apis" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">app</span><span class="p">.</span><span class="n">MapGet</span><span class="p">(</span><span class="s">&quot;/api/features&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">flagService</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetAllFlagsAsync</span><span class="p">();</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Results</span><span class="p">.</span><span class="n">Ok</span><span class="p">(</span><span class="n">flags</span><span class="p">);</span>
+<span class="p">});</span>
+
+<span class="n">app</span><span class="p">.</span><span class="n">MapPost</span><span class="p">(</span><span class="s">&quot;/api/features/{key}/toggle&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">flagService</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">ToggleFlagAsync</span><span class="p">(</span><span class="n">key</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Results</span><span class="p">.</span><span class="n">Ok</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">$&quot;Flag {key} toggled&quot;</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+
+<span class="n">app</span><span class="p">.</span><span class="n">MapGet</span><span class="p">(</span><span class="s">&quot;/api/config&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="p">(</span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">flagService</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">maxUsers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetValueAsync</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">&quot;max-users&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">defaultValue</span><span class="p">:</span><span class="w"> </span><span class="m">100</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">apiVersion</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetValueAsync</span><span class="p">(</span><span class="s">&quot;api-version&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">defaultValue</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;v1&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">var</span><span class="w"> </span><span class="n">maintenanceMode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">IsEnabledAsync</span><span class="p">(</span><span class="s">&quot;maintenance-mode&quot;</span><span class="p">);</span>
+
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Results</span><span class="p">.</span><span class="n">Ok</span><span class="p">(</span><span class="k">new</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">maxUsers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">maxUsers</span><span class="p">.</span><span class="n">Value</span><span class="p">,</span>
+<span class="w">        </span><span class="n">apiVersion</span><span class="p">,</span>
+<span class="w">        </span><span class="n">maintenanceMode</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+<h3 id="in-middleware">In Middleware<a class="headerlink" href="#in-middleware" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">MaintenanceModeMiddleware</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">readonly</span><span class="w"> </span><span class="n">RequestDelegate</span><span class="w"> </span><span class="n">_next</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="nf">MaintenanceModeMiddleware</span><span class="p">(</span><span class="n">RequestDelegate</span><span class="w"> </span><span class="n">next</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">_next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">next</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="w"> </span><span class="nf">InvokeAsync</span><span class="p">(</span><span class="n">HttpContext</span><span class="w"> </span><span class="n">context</span><span class="p">,</span><span class="w"> </span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">flagService</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Check maintenance mode flag</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">maintenanceMode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">IsEnabledAsync</span><span class="p">(</span><span class="s">&quot;maintenance-mode&quot;</span><span class="p">);</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">maintenanceMode</span><span class="p">)</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">context</span><span class="p">.</span><span class="n">Response</span><span class="p">.</span><span class="n">StatusCode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">503</span><span class="p">;</span>
+<span class="w">            </span><span class="k">await</span><span class="w"> </span><span class="n">context</span><span class="p">.</span><span class="n">Response</span><span class="p">.</span><span class="n">WriteAsJsonAsync</span><span class="p">(</span><span class="k">new</span>
+<span class="w">            </span><span class="p">{</span>
+<span class="w">                </span><span class="n">error</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;Service temporarily unavailable&quot;</span><span class="p">,</span>
+<span class="w">                </span><span class="n">message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;System is currently under maintenance&quot;</span>
+<span class="w">            </span><span class="p">});</span>
+<span class="w">            </span><span class="k">return</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="nf">_next</span><span class="p">(</span><span class="n">context</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Register middleware</span>
+<span class="n">app</span><span class="p">.</span><span class="n">UseMiddleware</span><span class="o">&lt;</span><span class="n">MaintenanceModeMiddleware</span><span class="o">&gt;</span><span class="p">();</span>
+</code></pre></div>
+<h2 id="console-application">Console Application<a class="headerlink" href="#console-application" title="Permanent link">&para;</a></h2>
+<p>Use Flaggy in console applications:</p>
+<div class="highlight"><pre><span></span><code><span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Extensions</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Flaggy.Providers</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Microsoft.Extensions.DependencyInjection</span><span class="p">;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Program</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="w"> </span><span class="nf">Main</span><span class="p">(</span><span class="kt">string</span><span class="p">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// Setup dependency injection</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">services</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ServiceCollection</span><span class="p">();</span>
+<span class="w">        </span><span class="n">services</span><span class="p">.</span><span class="n">AddFlaggy</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">InMemoryFeatureFlagProvider</span><span class="p">());</span>
+
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">serviceProvider</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">services</span><span class="p">.</span><span class="n">BuildServiceProvider</span><span class="p">();</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">flagService</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">serviceProvider</span><span class="p">.</span><span class="n">GetRequiredService</span><span class="o">&lt;</span><span class="n">IFeatureFlagService</span><span class="o">&gt;</span><span class="p">();</span>
+
+<span class="w">        </span><span class="c1">// Create flags</span>
+<span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">CreateFlagAsync</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">FeatureFlag</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">Key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;debug-mode&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">IsEnabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
+<span class="w">            </span><span class="n">Description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;Enable debug logging&quot;</span>
+<span class="w">        </span><span class="p">});</span>
+
+<span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">CreateFlagAsync</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">FeatureFlag</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">Key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;max-retries&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">IsEnabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span><span class="p">,</span>
+<span class="w">            </span><span class="n">Value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;3&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">Description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;Maximum retry attempts&quot;</span>
+<span class="w">        </span><span class="p">});</span>
+
+<span class="w">        </span><span class="c1">// Use flags</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">debugMode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">IsEnabledAsync</span><span class="p">(</span><span class="s">&quot;debug-mode&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">debugMode</span><span class="p">)</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&quot;Debug mode enabled&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">maxRetries</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetValueAsync</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">&quot;max-retries&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">defaultValue</span><span class="p">:</span><span class="w"> </span><span class="m">1</span><span class="p">);</span>
+<span class="w">        </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;Max retries: {maxRetries}&quot;</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// List all flags</span>
+<span class="w">        </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&quot;\nAll flags:&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetAllFlagsAsync</span><span class="p">();</span>
+<span class="w">        </span><span class="k">foreach</span><span class="w"> </span><span class="p">(</span><span class="kt">var</span><span class="w"> </span><span class="n">flag</span><span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="n">flags</span><span class="p">)</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;  {flag.Key}: {(flag.IsEnabled ? &quot;</span><span class="err">✓</span><span class="s">&quot; : &quot;</span><span class="err">✗</span><span class="s">&quot;)} (value: {flag.Value ?? &quot;</span><span class="k">null</span><span class="s">&quot;})&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// Get summary</span>
+<span class="w">        </span><span class="kt">var</span><span class="w"> </span><span class="n">summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetFlagsSummaryAsync</span><span class="p">();</span>
+<span class="w">        </span><span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&quot;\nTotal: {summary.TotalCount}, Enabled: {summary.EnabledCount}, Disabled: {summary.DisabledCount}&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
+<h3 id="1-use-dependency-injection">1. Use Dependency Injection<a class="headerlink" href="#1-use-dependency-injection" title="Permanent link">&para;</a></h3>
+<p>Always inject <code>IFeatureFlagService</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">public</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">MyService</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">readonly</span><span class="w"> </span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">_flagService</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="nf">MyService</span><span class="p">(</span><span class="n">IFeatureFlagService</span><span class="w"> </span><span class="n">flagService</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">_flagService</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">flagService</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="2-use-extension-methods">2. Use Extension Methods<a class="headerlink" href="#2-use-extension-methods" title="Permanent link">&para;</a></h3>
+<p>Prefer extension methods for common operations:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Good</span>
+<span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">EnableFlagAsync</span><span class="p">(</span><span class="s">&quot;new-feature&quot;</span><span class="p">);</span>
+
+<span class="c1">// Less convenient</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">flag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetFlagAsync</span><span class="p">(</span><span class="s">&quot;new-feature&quot;</span><span class="p">);</span>
+<span class="n">flag</span><span class="p">.</span><span class="n">IsEnabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">true</span><span class="p">;</span>
+<span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">UpdateFlagAsync</span><span class="p">(</span><span class="n">flag</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="3-provide-default-values">3. Provide Default Values<a class="headerlink" href="#3-provide-default-values" title="Permanent link">&para;</a></h3>
+<p>Always provide sensible defaults:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Good - has default</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">maxUsers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetValueAsync</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">&quot;max-users&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">defaultValue</span><span class="p">:</span><span class="w"> </span><span class="m">100</span><span class="p">);</span>
+
+<span class="c1">// Risky - null if flag doesn&#39;t exist</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">maxUsers</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetValueAsync</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="s">&quot;max-users&quot;</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="4-use-fluent-api-for-seeding">4. Use Fluent API for Seeding<a class="headerlink" href="#4-use-fluent-api-for-seeding" title="Permanent link">&para;</a></h3>
+<p>Use fluent API for readable flag initialization:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Good - readable and clear</span>
+<span class="k">await</span><span class="w"> </span><span class="n">initializer</span><span class="p">.</span><span class="n">CreateFlag</span><span class="p">(</span><span class="s">&quot;feature&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">Enabled</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">WithValue</span><span class="p">(</span><span class="s">&quot;v2&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">WithDescription</span><span class="p">(</span><span class="s">&quot;Feature description&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">CreateIfNotExistsAsync</span><span class="p">();</span>
+
+<span class="c1">// Less readable</span>
+<span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">CreateFlagIfNotExistsAsync</span><span class="p">(</span><span class="s">&quot;feature&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">true</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;v2&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Feature description&quot;</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="5-handle-missing-flags-gracefully">5. Handle Missing Flags Gracefully<a class="headerlink" href="#5-handle-missing-flags-gracefully" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">flag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetFlagAsync</span><span class="p">(</span><span class="s">&quot;unknown-flag&quot;</span><span class="p">);</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">flag</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="k">null</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="c1">// Handle missing flag</span>
+<span class="w">    </span><span class="n">_logger</span><span class="p">.</span><span class="n">LogWarning</span><span class="p">(</span><span class="s">&quot;Flag {Key} not found&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;unknown-flag&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// Use default behavior</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="6-batch-operations">6. Batch Operations<a class="headerlink" href="#6-batch-operations" title="Permanent link">&para;</a></h3>
+<p>Use batch operations when possible:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Good - single query</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">allFlags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetAllFlagsAsync</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">enabledCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">allFlags</span><span class="p">.</span><span class="n">Count</span><span class="p">(</span><span class="n">f</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">f</span><span class="p">.</span><span class="n">IsEnabled</span><span class="p">);</span>
+
+<span class="c1">// Less efficient - multiple queries</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetEnabledFlagsAsync</span><span class="p">();</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">enabledCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">enabled</span><span class="p">.</span><span class="n">Count</span><span class="p">();</span>
+</code></pre></div>
+<h3 id="7-cache-aware-operations">7. Cache-Aware Operations<a class="headerlink" href="#7-cache-aware-operations" title="Permanent link">&para;</a></h3>
+<p>Remember that flags are cached:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Update flag</span>
+<span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">UpdateFlagAsync</span><span class="p">(</span><span class="n">flag</span><span class="p">);</span>
+
+<span class="c1">// Cache is automatically invalidated</span>
+<span class="c1">// Next read will get the updated value</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">updatedFlag</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">flagService</span><span class="p">.</span><span class="n">GetFlagAsync</span><span class="p">(</span><span class="n">flag</span><span class="p">.</span><span class="n">Key</span><span class="p">);</span>
+</code></pre></div>
+<h2 id="related-topics">Related Topics<a class="headerlink" href="#related-topics" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../flag-values/">Flag Values</a> - Working with typed flag values</li>
+<li><a href="../caching/">Caching</a> - Understanding cache behavior</li>
+<li><a href="../dashboard/">Dashboard</a> - Managing flags through the UI</li>
+<li><a href="../providers/">Providers</a> - Configuring storage providers</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var tab,labels=set.querySelector(".tabbed-labels");for(tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12Z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.suggest", "search.share", "toc.integrate", "content.tabs.link", "content.code.annotate", "content.code.copy", "content.tooltips", "content.action.edit"], "search": "../../assets/javascripts/workers/search.b8dbb3d2.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.1e8ae164.min.js"></script>
+      
+    
+  </body>
+</html>
