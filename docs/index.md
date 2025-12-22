@@ -5,7 +5,7 @@ A simple, fast, and modular feature flag library for .NET that helps you manage 
 ## 🚀 Features
 
 - **Simple & Fast**: Minimal overhead with efficient caching strategies
-- **Multiple Providers**: Support for MySQL, PostgreSQL, MS SQL Server, and InMemory (with JSON persistence)
+- **Multiple Providers**: Support for MySQL, PostgreSQL, MS SQL Server, MongoDB, and InMemory (with JSON persistence)
 - **Flexible Caching**: Built-in support for MemoryCache and Redis with automatic cache invalidation
 - **Auto-Migration**: Automatic database schema creation and version management
 - **Flag Values**: Store typed values (string, int, double, etc.) in flags, not just on/off states
@@ -18,7 +18,7 @@ A simple, fast, and modular feature flag library for .NET that helps you manage 
 ## 🛠️ Requirements
 
 - .NET 9.0 or later
-- One of the supported databases (MySQL, PostgreSQL, MS SQL Server) or use InMemory provider
+- One of the supported databases (MySQL, PostgreSQL, MS SQL Server, MongoDB) or use InMemory provider
 
 ## 📦 Packages
 
@@ -37,6 +37,9 @@ dotnet add package Flaggy.Provider.PostgreSQL
 
 # MS SQL Server Provider
 dotnet add package Flaggy.Provider.MsSql
+
+# MongoDB Provider
+dotnet add package Flaggy.Provider.MongoDB
 ```
 
 ## 💡 Quick Start

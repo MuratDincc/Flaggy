@@ -14,6 +14,7 @@
     <ProjectReference Include="..\..\src\Flaggy.Provider.PostgreSQL\Flaggy.Provider.PostgreSQL.csproj" />
     <ProjectReference Include="..\..\src\Flaggy\Flaggy.csproj" />
     <ProjectReference Include="..\..\src\Flaggy.Provider.MySQL\Flaggy.Provider.MySQL.csproj" />
+    <ProjectReference Include="..\..\src\Flaggy.Provider.MongoDB\Flaggy.Provider.MongoDB.csproj" />
   </ItemGroup>
 
 </Project>

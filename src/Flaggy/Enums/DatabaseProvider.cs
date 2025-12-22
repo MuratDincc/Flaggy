@@ -23,5 +23,10 @@ public enum DatabaseProvider
     /// <summary>
     /// Use Microsoft SQL Server database
     /// </summary>
-    MsSql = 3
+    MsSql = 3,
+
+    /// <summary>
+    /// Use MongoDB database
+    /// </summary>
+    MongoDB = 4
 }

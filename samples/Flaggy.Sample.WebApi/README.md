@@ -5,6 +5,7 @@ This sample project demonstrates how to use Flaggy feature flag library in an AS
 ## Features Demonstrated
 
 - PostgreSQL provider with automatic migrations
+- MongoDB provider with automatic migrations
 - Feature flag seeding at startup
 - Multiple flag types (boolean, string, integer, double)
 - Flag management via UI dashboard
@@ -14,7 +15,7 @@ This sample project demonstrates how to use Flaggy feature flag library in an AS
 ## Prerequisites
 
 - .NET 9.0 SDK
-- PostgreSQL 12+ (or MySQL/MS SQL Server)
+- PostgreSQL 12+ (or MySQL/MS SQL Server/MongoDB)
 
 ## Quick Start
 
@@ -110,6 +111,36 @@ builder.Services.AddFlaggyMySql(
 );
 ```
 
+### MongoDB
+
+Uncomment the MongoDB configuration in `Program.cs`:
+
+```csharp
+var mongoConnectionString = builder.Configuration.GetConnectionString("MongoDB")
+    ?? "mongodb://localhost:27017";
+var mongoDatabaseName = "flaggy_sample";
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMongoDb(
+        connectionString: mongoConnectionString,
+        databaseName: mongoDatabaseName,
+        collectionName: "feature_flags",
+        userCollectionName: "users",
+        autoMigrate: true);
+    options.UseMemoryCache(TimeSpan.FromMinutes(5));
+});
+```
+
+Start MongoDB with Docker:
+```bash
+docker run --name flaggy-mongodb -p 27017:27017 -d mongo:7
+```
+
+Or use docker-compose:
+```bash
+docker-compose up -d mongodb
+```
+
 ### InMemory (Development)
 
 For development without a database:
@@ -182,13 +213,19 @@ Refresh cache manually:
 curl -X POST https://localhost:5001/api/cache/refresh
 ```
 
-## Database Tables
+## Database Tables/Collections
 
-Auto-migration creates these tables:
+Auto-migration creates these tables/collections:
 
+**For SQL databases (PostgreSQL, MySQL, MS SQL):**
 - `feature_flags` - Stores feature flags
 - `users` - Stores dashboard users (BCrypt hashed passwords)
 - `flaggy_migrations` - Tracks database schema version
+
+**For MongoDB:**
+- `feature_flags` collection - Stores feature flags
+- `users` collection - Stores dashboard users (BCrypt hashed passwords)
+- `flaggy_migrations` collection - Tracks database schema version
 
 ## Troubleshooting
 
