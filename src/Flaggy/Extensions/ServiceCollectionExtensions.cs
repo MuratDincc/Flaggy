@@ -73,6 +73,13 @@ public static class ServiceCollectionExtensions
             return new FeatureFlagService(provider, cache, logger, options.CacheExpiration);
         });
 
+        // Register aspect-oriented support if enabled
+        // Note: Actual service scanning will happen when FinalizeAspectOrientedServices() is called
+        if (options.EnableAspectOriented)
+        {
+            RegisterAspectOrientedSupport(services);
+        }
+
         return services;
     }
 
@@ -326,6 +333,124 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
+
+    private static void RegisterAspectOrientedSupport(IServiceCollection services)
+    {
+        try
+        {
+            // Load the Flaggy.AspectOriented assembly
+            var assembly = System.Reflection.Assembly.Load("Flaggy.AspectOriented");
+            var interceptorType = assembly.GetType("Flaggy.AspectOriented.Interceptors.IsEnabledInterceptor");
+
+            if (interceptorType == null)
+            {
+                throw new InvalidOperationException(
+                    "Aspect-oriented types not found. Make sure you have installed the 'Flaggy.AspectOriented' NuGet package.");
+            }
+
+            // Register interceptor
+            // Create logger type
+            var loggerGenericType = typeof(Microsoft.Extensions.Logging.ILogger<>).MakeGenericType(interceptorType);
+
+            // Register interceptor with dependency injection
+            services.AddScoped(interceptorType, sp =>
+            {
+                var featureFlagService = sp.GetRequiredService<IFeatureFlagService>();
+
+                // Create logger using LoggerFactoryExtensions.CreateLogger<T> via reflection
+                object? logger = null;
+                var loggerFactory = sp.GetService<Microsoft.Extensions.Logging.ILoggerFactory>();
+                if (loggerFactory != null)
+                {
+                    // Find CreateLogger<T> extension method
+                    var loggerFactoryExtensionsType = typeof(Microsoft.Extensions.Logging.LoggerFactoryExtensions);
+                    var createLoggerMethods = loggerFactoryExtensionsType.GetMethods()
+                        .Where(m => m.Name == "CreateLogger" && m.IsGenericMethod && m.GetParameters().Length == 1)
+                        .ToList();
+
+                    var createLoggerMethod = createLoggerMethods.FirstOrDefault();
+                    if (createLoggerMethod != null)
+                    {
+                        var genericMethod = createLoggerMethod.MakeGenericMethod(interceptorType);
+                        logger = genericMethod.Invoke(null, new[] { loggerFactory });
+                    }
+                }
+
+                // Find constructor - nullable reference types appear as non-nullable at runtime
+                var constructors = interceptorType.GetConstructors();
+                var constructor = constructors.FirstOrDefault(c =>
+                {
+                    var parameters = c.GetParameters();
+                    return parameters.Length == 2 &&
+                           parameters[0].ParameterType == typeof(IFeatureFlagService) &&
+                           parameters[1].ParameterType == loggerGenericType;
+                });
+
+                if (constructor == null)
+                {
+                    throw new InvalidOperationException(
+                        $"Constructor not found for {interceptorType.FullName}. Expected constructor with (IFeatureFlagService, {loggerGenericType.FullName}) parameters.");
+                }
+
+                // Invoke constructor - logger can be null (nullable parameter)
+                var instance = constructor.Invoke(new object[] { featureFlagService, logger! });
+                if (instance == null)
+                {
+                    throw new InvalidOperationException($"Failed to create instance of {interceptorType.FullName}");
+                }
+                return instance;
+            });
+        }
+        catch (System.IO.FileNotFoundException)
+        {
+            throw new InvalidOperationException(
+                "Failed to load Flaggy.AspectOriented assembly. Make sure you have installed the 'Flaggy.AspectOriented' NuGet package.");
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException(
+                "Failed to register aspect-oriented support. Make sure you have installed the 'Flaggy.AspectOriented' NuGet package.", ex);
+        }
+    }
+
+    /// <summary>
+    /// Finalizes aspect-oriented service registration by scanning and wrapping services with [IsEnabled] attributes.
+    /// Call this method after registering all your services that use aspect-oriented attributes.
+    /// </summary>
+    /// <param name="services">The service collection</param>
+    /// <returns>The service collection for method chaining</returns>
+    public static IServiceCollection FinalizeAspectOrientedServices(this IServiceCollection services)
+    {
+        try
+        {
+            // Load the Flaggy.AspectOriented assembly
+            var assembly = System.Reflection.Assembly.Load("Flaggy.AspectOriented");
+            var registrarType = assembly.GetType("Flaggy.AspectOriented.Services.AspectOrientedServiceRegistrar");
+
+            if (registrarType == null)
+            {
+                throw new InvalidOperationException(
+                    "Aspect-oriented registrar type not found. Make sure you have installed the 'Flaggy.AspectOriented' NuGet package.");
+            }
+
+            // Create and run the registrar to scan and wrap services
+            var registrar = Activator.CreateInstance(registrarType, services);
+            var registerMethod = registrarType.GetMethod("RegisterAspectOrientedServices");
+            registerMethod?.Invoke(registrar, null);
+        }
+        catch (System.IO.FileNotFoundException)
+        {
+            throw new InvalidOperationException(
+                "Failed to load Flaggy.AspectOriented assembly. Make sure you have installed the 'Flaggy.AspectOriented' NuGet package.");
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException(
+                "Failed to finalize aspect-oriented services. Make sure you have installed the 'Flaggy.AspectOriented' NuGet package.", ex);
+        }
+
+        return services;
+    }
 }
 
 public class FlaggyOptions
@@ -344,6 +469,9 @@ public class FlaggyOptions
     internal string TableName { get; set; } = "feature_flags";
     internal string UserTableName { get; set; } = "users";
     internal bool AutoMigrate { get; set; } = true;
+
+    // Aspect-oriented programming support
+    public bool EnableAspectOriented { get; set; } = false;
 
     /// <summary>
     /// Use in-memory storage for feature flags (recommended for development/testing only)
