@@ -32,6 +32,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Flaggy.Provider.MsSql", "sr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Flaggy.Provider.MongoDB", "src\Flaggy.Provider.MongoDB\Flaggy.Provider.MongoDB.csproj", "{AE105CA1-BBE3-4CC8-9CA7-A3797F4604E8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Flaggy.AspectOriented", "src\Flaggy.AspectOriented\Flaggy.AspectOriented.csproj", "{339651B1-2F59-4350-B01A-FB97CF37A81F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -126,6 +128,18 @@ Global
 		{AE105CA1-BBE3-4CC8-9CA7-A3797F4604E8}.Release|x64.Build.0 = Release|Any CPU
 		{AE105CA1-BBE3-4CC8-9CA7-A3797F4604E8}.Release|x86.ActiveCfg = Release|Any CPU
 		{AE105CA1-BBE3-4CC8-9CA7-A3797F4604E8}.Release|x86.Build.0 = Release|Any CPU
+		{339651B1-2F59-4350-B01A-FB97CF37A81F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{339651B1-2F59-4350-B01A-FB97CF37A81F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{339651B1-2F59-4350-B01A-FB97CF37A81F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{339651B1-2F59-4350-B01A-FB97CF37A81F}.Debug|x64.Build.0 = Debug|Any CPU
+		{339651B1-2F59-4350-B01A-FB97CF37A81F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{339651B1-2F59-4350-B01A-FB97CF37A81F}.Debug|x86.Build.0 = Debug|Any CPU
+		{339651B1-2F59-4350-B01A-FB97CF37A81F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{339651B1-2F59-4350-B01A-FB97CF37A81F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{339651B1-2F59-4350-B01A-FB97CF37A81F}.Release|x64.ActiveCfg = Release|Any CPU
+		{339651B1-2F59-4350-B01A-FB97CF37A81F}.Release|x64.Build.0 = Release|Any CPU
+		{339651B1-2F59-4350-B01A-FB97CF37A81F}.Release|x86.ActiveCfg = Release|Any CPU
+		{339651B1-2F59-4350-B01A-FB97CF37A81F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -138,5 +152,6 @@ Global
 		{FCE57A15-AE62-4D3F-BB72-AF776A0881E0} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{738A24F6-7FE6-42F2-85A7-063F2B183BE2} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{AE105CA1-BBE3-4CC8-9CA7-A3797F4604E8} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{339651B1-2F59-4350-B01A-FB97CF37A81F} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

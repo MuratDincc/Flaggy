@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Flaggy\Flaggy.csproj" />
+    <ProjectReference Include="..\..\src\Flaggy.AspectOriented\Flaggy.AspectOriented.csproj" />
   </ItemGroup>
 
 </Project>

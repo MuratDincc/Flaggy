@@ -11,6 +11,7 @@
   </ItemGroup>
   
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Flaggy.AspectOriented\Flaggy.AspectOriented.csproj" />
     <ProjectReference Include="..\..\src\Flaggy.Provider.PostgreSQL\Flaggy.Provider.PostgreSQL.csproj" />
     <ProjectReference Include="..\..\src\Flaggy\Flaggy.csproj" />
     <ProjectReference Include="..\..\src\Flaggy.Provider.MySQL\Flaggy.Provider.MySQL.csproj" />

@@ -1032,7 +1032,83 @@ public class ProductApiIntegrationTests : IClassFixture<WebApplicationFactory<Pr
 
 ## Next Steps
 
+## Aspect-Oriented Programming Integration
+
+Flaggy supports aspect-oriented programming (AOP) using Castle DynamicProxy, allowing you to use declarative attributes instead of manual feature flag checks.
+
+### Basic Setup
+
+```csharp
+using Flaggy.Extensions;
+using Flaggy.AspectOriented.Extensions;
+
+builder.Services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(connectionString);
+    options.UseAspectOriented(); // Enable AOP support
+});
+
+// Register services
+builder.Services.AddScoped<IWeatherService, WeatherService>();
+
+// Finalize after all registrations
+builder.Services.FinalizeAspectOrientedServices();
+```
+
+### Service Implementation
+
+```csharp
+using Flaggy.AspectOriented.Attributes;
+
+public interface IWeatherService
+{
+    Task<IEnumerable<WeatherForecast>> GetExtendedForecastAsync();
+}
+
+public class WeatherService : IWeatherService
+{
+    [IsEnabled("extended-forecast")]
+    public async Task<IEnumerable<WeatherForecast>> GetExtendedForecastAsync()
+    {
+        // Automatically checks "extended-forecast" flag before execution
+        return await FetchExtendedDataAsync();
+    }
+}
+```
+
+### API Endpoint
+
+```csharp
+app.MapGet("/api/weather/extended", async (IWeatherService weatherService) =>
+{
+    try
+    {
+        var forecast = await weatherService.GetExtendedForecastAsync();
+        return Results.Ok(forecast);
+    }
+    catch (FeatureFlagDisabledException ex)
+    {
+        return Results.BadRequest(new { 
+            error = "Feature disabled", 
+            flagKey = ex.FlagKey 
+        });
+    }
+});
+```
+
+### Benefits
+
+- **Zero Boilerplate**: No manual `if (await flagService.IsEnabledAsync(...))` checks
+- **Declarative**: Feature flags are declared at the method level
+- **Type-Safe**: Works seamlessly with dependency injection
+- **Flexible**: Multiple behavior options (throw exception, return default, etc.)
+
+For complete documentation, see [Aspect-Oriented Programming](../features/aspect-oriented.md).
+
+---
+
 - [Best Practices](best-practices.md)
+- [Aspect-Oriented Programming](../features/aspect-oriented.md)
 - [Performance Optimization](performance.md)
 - [Testing Strategies](testing.md)
 - [Custom Storage Providers](custom-providers.md)

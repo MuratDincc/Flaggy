@@ -659,8 +659,84 @@ public class MaintenanceService
 
 ---
 
+## Aspect-Oriented Programming Extensions
+
+### UseAspectOriented
+
+Enables aspect-oriented programming support using Castle DynamicProxy. This allows you to use `[IsEnabled]` attributes on methods to automatically check feature flags.
+
+```csharp
+public static FlaggyOptions UseAspectOriented(this FlaggyOptions options)
+```
+
+**Parameters:**
+- `options` (FlaggyOptions): The FlaggyOptions instance
+
+**Returns:** `FlaggyOptions` - The FlaggyOptions instance for method chaining
+
+**Example:**
+```csharp
+builder.Services.AddFlaggy(options =>
+{
+    options.UsePostgreSQL(connectionString);
+    options.UseAspectOriented(); // Enable aspect-oriented support
+});
+```
+
+**Requirements:**
+- Must install `Flaggy.AspectOriented` NuGet package
+- Services must use interfaces (Castle DynamicProxy requirement)
+- Must call `FinalizeAspectOrientedServices()` after registering all services
+
+**Use Cases:**
+- Declarative feature flags
+- Reducing boilerplate code
+- Cleaner service implementations
+
+---
+
+### FinalizeAspectOrientedServices
+
+Finalizes aspect-oriented service registration by scanning and wrapping services with `[IsEnabled]` attributes. **Must be called after registering all services that use aspect-oriented attributes.**
+
+```csharp
+public static IServiceCollection FinalizeAspectOrientedServices(this IServiceCollection services)
+```
+
+**Parameters:**
+- `services` (IServiceCollection): The service collection
+
+**Returns:** `IServiceCollection` - The service collection for method chaining
+
+**Example:**
+```csharp
+builder.Services.AddFlaggy(options =>
+{
+    options.UseAspectOriented();
+});
+
+// Register all your services
+builder.Services.AddScoped<IWeatherService, WeatherService>();
+builder.Services.AddScoped<IProductService, ProductService>();
+
+// IMPORTANT: Call this after all service registrations
+builder.Services.FinalizeAspectOrientedServices();
+```
+
+**Important Notes:**
+- Must be called **after** all services with `[IsEnabled]` attributes are registered
+- Scans all registered services and wraps those with `[IsEnabled]` attributes
+- Only works with interface-based services
+
+**Use Cases:**
+- Completing aspect-oriented setup
+- Enabling automatic service interception
+
+---
+
 ## Related Documentation
 
 - **Core Service:** [IFeatureFlagService Interface](feature-flag-service.md)
 - **Provider:** [IFeatureFlagProvider Interface](feature-flag-provider.md)
 - **Models:** [FeatureFlag Model](models.md)
+- **Aspect-Oriented Programming:** [Aspect-Oriented Guide](../features/aspect-oriented.md)

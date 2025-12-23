@@ -1,7 +1,10 @@
 using Flaggy.Abstractions;
+using Flaggy.AspectOriented.Exceptions;
+using Flaggy.AspectOriented.Extensions;
 using Flaggy.Extensions;
 using Flaggy.Helpers;
 using Flaggy.UI.Extensions;
+using Flaggy.Sample.WebApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,13 +35,24 @@ var connectionString = builder.Configuration.GetConnectionString("PostgreSQL")
 builder.Services.AddFlaggy(options =>
 {
     options.UseRedisCache("localhost:6379,user=username,password=password", TimeSpan.FromMinutes(10));
-    
+
     options.UsePostgreSQL(
         connectionString: connectionString,
         tableName: "feature_flags",
         userTableName: "users",
         autoMigrate: true);
+
+    // Enable aspect-oriented programming support
+    // This will automatically wrap services with [IsEnabled] attributes
+    options.UseAspectOriented();
 });
+
+// Register weather service for aspect-oriented example
+builder.Services.AddScoped<IWeatherService, WeatherService>();
+
+// Finalize aspect-oriented services - must be called after all services are registered
+// This scans and wraps services with [IsEnabled] attributes
+builder.Services.FinalizeAspectOrientedServices();
 
 // Example 4: PostgreSQL with Redis Cache (High Performance)
 // builder.Services.AddFlaggy(options =>
@@ -120,6 +134,11 @@ await app.InitializeFeatureFlagsAsync(async flagService =>
         .Disabled()
         .WithDescription("Enable new checkout flow (gradually rolling out)")
         .CreateIfNotExistsAsync();
+
+    await initializer.CreateFlag("premium-weather")
+        .Disabled()
+        .WithDescription("Enable premium weather data feature")
+        .CreateIfNotExistsAsync();
 });
 
 // Configure the HTTP request pipeline.
@@ -138,6 +157,7 @@ var summaries = new[]
     "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
 };
 
+// Legacy endpoint - manual feature flag check
 app.MapGet("/weatherforecast", async (IFeatureFlagService flagService) =>
 {
     var isExtendedForecastEnabled = await flagService.IsEnabledAsync("extended-forecast");
@@ -153,7 +173,8 @@ app.MapGet("/weatherforecast", async (IFeatureFlagService flagService) =>
         .ToArray();
     return forecast;
 })
-.WithName("GetWeatherForecast");
+.WithName("GetWeatherForecast")
+.WithDescription("Legacy endpoint with manual feature flag check");
 
 // Example: Using flag with integer value and default value
 app.MapGet("/users/max-limit", async (IFeatureFlagService flagService) =>
@@ -227,11 +248,76 @@ app.MapGet("/api/flags/{key}", async (string key, IFeatureFlagService flagServic
 .WithName("GetFlag")
 .WithDescription("Get a specific feature flag by key");
 
+// ===========================================
+// Aspect-Oriented Programming Examples
+// ===========================================
+
+// Example 1: Extended forecast with [IsEnabled] attribute
+// This endpoint will automatically check the "extended-forecast" feature flag
+// If disabled, it will throw FeatureFlagDisabledException
+app.MapGet("/api/weather/extended", async (IWeatherService weatherService) =>
+{
+    try
+    {
+        var forecast = await weatherService.GetExtendedForecastAsync();
+        return Results.Ok(new
+        {
+            message = "Extended forecast (10 days) retrieved successfully",
+            count = forecast.Count(),
+            forecast
+        });
+    }
+    catch (FeatureFlagDisabledException ex)
+    {
+        return Results.BadRequest(new
+        {
+            error = "Feature flag disabled",
+            flagKey = ex.FlagKey,
+            message = ex.Message
+        });
+    }
+})
+.WithName("GetExtendedForecast")
+.WithDescription("Extended forecast using aspect-oriented [IsEnabled] attribute. Requires 'extended-forecast' flag.");
+
+// Example 2: Standard forecast - no feature flag required
+app.MapGet("/api/weather/standard", async (IWeatherService weatherService) =>
+{
+    var forecast = await weatherService.GetStandardForecastAsync();
+    return Results.Ok(new
+    {
+        message = "Standard forecast (5 days) - always available",
+        count = forecast.Count(),
+        forecast
+    });
+})
+.WithName("GetStandardForecast")
+.WithDescription("Standard forecast - no feature flag required");
+
+// Example 3: Premium weather data with ReturnDefault behavior
+// If "premium-weather" flag is disabled, returns null instead of throwing exception
+app.MapGet("/api/weather/premium", async (IWeatherService weatherService) =>
+{
+    var premiumData = await weatherService.GetPremiumWeatherDataAsync();
+
+    if (premiumData == null)
+    {
+        return Results.Ok(new
+        {
+            message = "Premium weather feature is disabled. Flag 'premium-weather' is not enabled.",
+            data = (object?)null
+        });
+    }
+
+    return Results.Ok(new
+    {
+        message = "Premium weather data retrieved successfully",
+        data = premiumData
+    });
+})
+.WithName("GetPremiumWeather")
+.WithDescription("Premium weather data using [IsEnabled] with ReturnDefault behavior. Returns null if 'premium-weather' flag is disabled.");
+
 app.MapGet("/", () => Results.Redirect("/flaggy"));
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
