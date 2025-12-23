@@ -11,7 +11,7 @@ The auto-migration system provides:
 - **Incremental Updates**: Only runs pending migrations
 - **Zero Downtime**: Safe for production deployments
 - **Idempotent**: Safe to run multiple times
-- **Multi-Provider**: Works with MySQL, PostgreSQL, and MS SQL Server
+- **Multi-Provider**: Works with MySQL, PostgreSQL, MS SQL Server, and MongoDB
 - **Customizable**: Optional manual control
 
 ## How It Works
@@ -124,6 +124,16 @@ builder.Services.AddFlaggy(options =>
         autoMigrate: true
     );
 });
+
+// MongoDB
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMongoDb(
+        connectionString: "mongodb://localhost:27017",
+        databaseName: "flaggy_db",
+        autoMigrate: true
+    );
+});
 ```
 
 ### Disable Auto-Migration
@@ -182,6 +192,19 @@ CREATE TABLE flaggy_migrations (
 );
 ```
 
+#### MongoDB
+
+MongoDB uses a collection instead of a table:
+
+```javascript
+{
+  "_id": ObjectId("..."),
+  "version": 1,                    // unique index
+  "description": "Initial database setup",
+  "applied_at": ISODate("2025-01-15T10:30:00Z")
+}
+```
+
 Example data:
 
 ```sql
@@ -236,6 +259,22 @@ CREATE TABLE feature_flags (
 );
 ```
 
+#### MongoDB
+
+MongoDB creates a collection with documents:
+
+```javascript
+{
+  "_id": ObjectId("..."),
+  "key": "feature-name",           // unique index
+  "is_enabled": false,
+  "value": null,
+  "description": "Feature description",
+  "created_at": ISODate("2025-01-15T10:30:00Z"),
+  "updated_at": ISODate("2025-01-15T10:30:00Z")
+}
+```
+
 ### Version 2: Add Value Column
 
 Adds the `value` column for storing flag values:
@@ -260,6 +299,10 @@ ADD COLUMN value TEXT NULL;
 ALTER TABLE feature_flags
 ADD [value] NVARCHAR(MAX) NULL;
 ```
+
+#### MongoDB
+
+MongoDB documents already include the `value` field in the initial migration, so no additional migration is needed. The field is optional and can be null.
 
 ### Version 3: Create Users Table
 
@@ -298,7 +341,22 @@ CREATE TABLE users (
 );
 ```
 
-## Custom Table Names
+#### MongoDB
+
+MongoDB creates a users collection with documents:
+
+```javascript
+{
+  "_id": ObjectId("..."),
+  "username": "admin",             // unique index
+  "password_hash": "$2a$12$...",
+  "email": "admin@example.com",
+  "created_at": ISODate("2025-01-15T10:30:00Z"),
+  "updated_at": ISODate("2025-01-15T10:30:00Z")
+}
+```
+
+## Custom Table/Collection Names
 
 You can customize table names:
 
@@ -319,11 +377,31 @@ builder.Services.AddFlaggy(options =>
 Migrations will use the custom names:
 
 ```sql
--- Custom table names
+-- Custom table names (SQL databases)
 CREATE TABLE app_feature_flags (...);
 CREATE TABLE app_users (...);
 CREATE TABLE flaggy_migrations (...);  -- Version table name is always flaggy_migrations
 ```
+
+For MongoDB:
+
+```csharp
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMongoDb(
+        connectionString: "mongodb://localhost:27017",
+        databaseName: "flaggy_db",
+        collectionName: "app_feature_flags",        // Custom collection name
+        userCollectionName: "app_users",              // Custom user collection name
+        autoMigrate: true
+    );
+});
+```
+
+MongoDB will create:
+- `app_feature_flags` collection
+- `app_users` collection
+- `flaggy_migrations` collection (version collection name is always `flaggy_migrations`)
 
 ## Migration Safety
 

@@ -22,7 +22,7 @@
 - **Simple & Fast** - Minimal overhead with efficient caching
 - **Flexible Caching** - Support for MemoryCache (default) and Redis with automatic cache invalidation
 - **Modular Design** - Use only what you need with separate provider packages
-- **Multiple Providers** - MySQL, PostgreSQL, MS SQL Server, and InMemory (with JSON persistence) providers included
+- **Multiple Providers** - MySQL, PostgreSQL, MS SQL Server, MongoDB, and InMemory (with JSON persistence) providers included
 - **Auto-Migration** - Automatic database schema creation and version management
 - **Flag Values** - Store typed values (string, int, double, etc.) in flags, not just on/off states
 - **Beautiful Dashboard** - Web UI to manage feature flags with database-backed user authentication
@@ -39,6 +39,7 @@
 | `Flaggy.Provider.MySQL` | MySQL storage provider with auto-migration | [![NuGet](https://img.shields.io/nuget/v/Flaggy.Provider.MySQL.svg)](https://www.nuget.org/packages/Flaggy.Provider.MySQL/) |
 | `Flaggy.Provider.PostgreSQL` | PostgreSQL storage provider with auto-migration | [![NuGet](https://img.shields.io/nuget/v/Flaggy.Provider.PostgreSQL.svg)](https://www.nuget.org/packages/Flaggy.Provider.PostgreSQL/) |
 | `Flaggy.Provider.MsSql` | Microsoft SQL Server storage provider with auto-migration | [![NuGet](https://img.shields.io/nuget/v/Flaggy.Provider.MsSql.svg)](https://www.nuget.org/packages/Flaggy.Provider.MsSql/) |
+| `Flaggy.Provider.MongoDB` | MongoDB storage provider with auto-migration | [![NuGet](https://img.shields.io/nuget/v/Flaggy.Provider.MongoDB.svg)](https://www.nuget.org/packages/Flaggy.Provider.MongoDB/) |
 
 ## Quick Start
 
@@ -234,6 +235,41 @@ builder.Services.AddFlaggy(options =>
 });
 
 // Tables will be created automatically:
+// - feature_flags: stores your feature flags
+// - users: stores dashboard users with BCrypt hashed passwords
+// - flaggy_migrations: tracks schema version
+```
+
+### MongoDB Provider
+
+MongoDB provider includes **automatic migration** with version tracking. Collections and indexes are created automatically.
+
+```csharp
+using Flaggy.Extensions;
+
+// Auto-migration enabled by default
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMongoDb(
+        connectionString: "mongodb://localhost:27017",
+        databaseName: "flaggy_db",
+        collectionName: "feature_flags",      // optional, default is "feature_flags"
+        userCollectionName: "users",            // optional, default is "users"
+        autoMigrate: true);                    // optional, default is true
+
+    options.UseMemoryCache(cacheExpiration: TimeSpan.FromMinutes(5));
+});
+
+// Or use IMongoDatabase instance directly
+var client = new MongoClient("mongodb://localhost:27017");
+var database = client.GetDatabase("flaggy_db");
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMongoDb(database);
+    options.UseMemoryCache(cacheExpiration: TimeSpan.FromMinutes(5));
+});
+
+// Collections will be created automatically:
 // - feature_flags: stores your feature flags
 // - users: stores dashboard users with BCrypt hashed passwords
 // - flaggy_migrations: tracks schema version
@@ -562,6 +598,43 @@ CREATE TABLE flaggy_migrations (
     description VARCHAR(500) NOT NULL,
     applied_at TIMESTAMP NOT NULL
 );
+```
+
+### MongoDB
+
+MongoDB uses collections instead of tables. Collections and indexes are created automatically by the migration system.
+
+**feature_flags collection:**
+```javascript
+{
+  "key": "string (unique index)",
+  "isEnabled": "boolean",
+  "value": "string (optional)",
+  "description": "string (optional)",
+  "createdAt": "datetime (optional)",
+  "updatedAt": "datetime (optional)"
+}
+```
+
+**users collection:**
+```javascript
+{
+  "username": "string (unique index)",
+  "passwordHash": "string",
+  "email": "string (optional)",
+  "createdAt": "datetime (optional)",
+  "updatedAt": "datetime (optional)"
+}
+```
+
+**flaggy_migrations collection:**
+```javascript
+{
+  "_id": "ObjectId",
+  "version": "int (unique index)",
+  "description": "string",
+  "appliedAt": "datetime"
+}
 ```
 
 ## Migration System

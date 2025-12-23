@@ -28,7 +28,7 @@ public static class ServiceCollectionExtensions
         if (options.Provider == null)
         {
             throw new InvalidOperationException(
-                "Feature flag provider must be configured. Use UseInMemory(), UsePostgreSQL(), UseMySQL(), or UseMsSql() in the configuration.");
+                "Feature flag provider must be configured. Use UseInMemory(), UsePostgreSQL(), UseMySQL(), UseMsSql(), or UseMongoDb() in the configuration.");
         }
 
         // Register provider
@@ -94,6 +94,10 @@ public static class ServiceCollectionExtensions
 
             case Enums.DatabaseProvider.MsSql:
                 CreateMsSqlProviders(options);
+                break;
+
+            case Enums.DatabaseProvider.MongoDB:
+                CreateMongoDbProviders(options);
                 break;
         }
     }
@@ -185,6 +189,73 @@ public static class ServiceCollectionExtensions
         {
             throw new InvalidOperationException(
                 "Failed to create MsSql providers. Make sure you have installed the 'Flaggy.Provider.MsSql' NuGet package.", ex);
+        }
+    }
+
+    private static void CreateMongoDbProviders(FlaggyOptions options)
+    {
+        try
+        {
+            var assembly = System.Reflection.Assembly.Load("Flaggy.Provider.MongoDB");
+            var providerType = assembly.GetType("Flaggy.Provider.MongoDB.MongoDbFeatureFlagProvider");
+            var userProviderType = assembly.GetType("Flaggy.Provider.MongoDB.MongoDbUserProvider");
+
+            if (providerType == null || userProviderType == null)
+                throw new InvalidOperationException("MongoDB provider types not found in assembly");
+
+            // MongoDB için IMongoDatabase instance kullanılıyorsa
+            if (options.MongoDatabase != null)
+            {
+                // IMongoDatabase tipini kontrol et
+                var mongoDbType = options.MongoDatabase.GetType();
+                var expectedType = System.Reflection.Assembly.Load("MongoDB.Driver")
+                    .GetType("MongoDB.Driver.IMongoDatabase");
+
+                if (expectedType != null && !expectedType.IsAssignableFrom(mongoDbType))
+                {
+                    throw new InvalidOperationException(
+                        "MongoDatabase must be an instance of IMongoDatabase from MongoDB.Driver");
+                }
+
+                options.Provider = (IFeatureFlagProvider)Activator.CreateInstance(
+                    providerType,
+                    options.MongoDatabase,
+                    options.CollectionName ?? options.TableName,
+                    options.AutoMigrate)!;
+
+                options.UserProvider = (IUserProvider)Activator.CreateInstance(
+                    userProviderType,
+                    options.MongoDatabase,
+                    options.UserCollectionName ?? options.UserTableName,
+                    options.AutoMigrate)!;
+            }
+            else
+            {
+                // Connection string ve database name kullanılıyorsa
+                if (string.IsNullOrWhiteSpace(options.ConnectionString))
+                    throw new InvalidOperationException("MongoDB connection string is required");
+                if (string.IsNullOrWhiteSpace(options.MongoDatabaseName))
+                    throw new InvalidOperationException("MongoDB database name is required");
+
+                options.Provider = (IFeatureFlagProvider)Activator.CreateInstance(
+                    providerType,
+                    options.ConnectionString,
+                    options.MongoDatabaseName,
+                    options.CollectionName ?? options.TableName,
+                    options.AutoMigrate)!;
+
+                options.UserProvider = (IUserProvider)Activator.CreateInstance(
+                    userProviderType,
+                    options.ConnectionString,
+                    options.MongoDatabaseName,
+                    options.UserCollectionName ?? options.UserTableName,
+                    options.AutoMigrate)!;
+            }
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException(
+                "Failed to create MongoDB providers. Make sure you have installed the 'Flaggy.Provider.MongoDB' NuGet package.", ex);
         }
     }
 
@@ -345,6 +416,12 @@ public class FlaggyOptions
     internal string UserTableName { get; set; } = "users";
     internal bool AutoMigrate { get; set; } = true;
 
+    // MongoDB specific configuration
+    internal string? MongoDatabaseName { get; set; }
+    internal string? CollectionName { get; set; }
+    internal string? UserCollectionName { get; set; }
+    internal object? MongoDatabase { get; set; } // IMongoDatabase instance
+
     /// <summary>
     /// Use in-memory storage for feature flags (recommended for development/testing only)
     /// </summary>
@@ -426,6 +503,41 @@ public class FlaggyOptions
         RedisConnectionString = redisConnectionString;
         RedisDatabase = redisDatabase;
         CacheExpiration = cacheExpiration;
+        return this;
+    }
+
+    /// <summary>
+    /// Use MongoDB database for feature flags
+    /// </summary>
+    public FlaggyOptions UseMongoDb(string connectionString, string databaseName, string collectionName = "feature_flags", string userCollectionName = "users", bool autoMigrate = true)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new ArgumentNullException(nameof(connectionString));
+        if (string.IsNullOrWhiteSpace(databaseName))
+            throw new ArgumentNullException(nameof(databaseName));
+
+        DatabaseProvider = Enums.DatabaseProvider.MongoDB;
+        ConnectionString = connectionString;
+        MongoDatabaseName = databaseName;
+        CollectionName = collectionName;
+        UserCollectionName = userCollectionName;
+        AutoMigrate = autoMigrate;
+        return this;
+    }
+
+    /// <summary>
+    /// Use MongoDB database for feature flags with IMongoDatabase instance
+    /// </summary>
+    public FlaggyOptions UseMongoDb(object mongoDatabase, string collectionName = "feature_flags", string userCollectionName = "users", bool autoMigrate = true)
+    {
+        if (mongoDatabase == null)
+            throw new ArgumentNullException(nameof(mongoDatabase));
+
+        DatabaseProvider = Enums.DatabaseProvider.MongoDB;
+        MongoDatabase = mongoDatabase;
+        CollectionName = collectionName;
+        UserCollectionName = userCollectionName;
+        AutoMigrate = autoMigrate;
         return this;
     }
 }

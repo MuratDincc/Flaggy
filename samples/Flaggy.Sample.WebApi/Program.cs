@@ -65,6 +65,21 @@ builder.Services.AddFlaggy(options =>
 //     options.UseMemoryCache(TimeSpan.FromMinutes(5));
 // });
 
+// Example 7: MongoDB Provider
+// var mongoConnectionString = builder.Configuration.GetConnectionString("MongoDB")
+//     ?? "mongodb://localhost:27017";
+// var mongoDatabaseName = "flaggy_sample";
+// builder.Services.AddFlaggy(options =>
+// {
+//     options.UseMongoDb(
+//         connectionString: mongoConnectionString,
+//         databaseName: mongoDatabaseName,
+//         collectionName: "feature_flags",
+//         userCollectionName: "users",
+//         autoMigrate: true);
+//     options.UseMemoryCache(TimeSpan.FromMinutes(5));
+// });
+
 var app = builder.Build();
 
 // Seed initial feature flags

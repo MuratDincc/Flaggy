@@ -40,6 +40,9 @@ jobs:
       - name: Pack Flaggy.Provider.MsSql
         run: dotnet pack src/Flaggy.Provider.MsSql/Flaggy.Provider.MsSql.csproj --configuration Release --no-build --output ${{ github.workspace }}/artifacts
 
+      - name: Pack Flaggy.Provider.MongoDB
+        run: dotnet pack src/Flaggy.Provider.MongoDB/Flaggy.Provider.MongoDB.csproj --configuration Release --no-build --output ${{ github.workspace }}/artifacts
+
       - name: List packages
         run: ls -la ${{ github.workspace }}/artifacts
 
@@ -66,7 +69,13 @@ jobs:
           NUGET_PACKAGE=$(ls ${{ github.workspace }}/artifacts/Flaggy.Provider.MsSql.*.nupkg)
           echo "Publishing package: $NUGET_PACKAGE"
           dotnet nuget push "$NUGET_PACKAGE" --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
-
+ 
+      - name: Publish Flaggy.Provider.MongoDB to NuGet
+        run: |
+          NUGET_PACKAGE=$(ls ${{ github.workspace }}/artifacts/Flaggy.Provider.MongoDB.*.nupkg)
+          echo "Publishing package: $NUGET_PACKAGE"
+          dotnet nuget push "$NUGET_PACKAGE" --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+  
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v1
         with:

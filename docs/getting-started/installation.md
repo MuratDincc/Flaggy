@@ -7,7 +7,7 @@ This guide will walk you through installing Flaggy and configuring it for your a
 - .NET 6.0, 7.0, 8.0, or 9.0
 - Visual Studio 2022 or later (recommended)
 - Visual Studio Code with C# extension (alternative)
-- A database (MySQL, PostgreSQL, MS SQL) or use InMemory for development
+- A database (MySQL, PostgreSQL, MS SQL, MongoDB) or use InMemory for development
 
 ## NuGet Package Installation
 
@@ -36,6 +36,11 @@ dotnet add package Flaggy.Provider.PostgreSQL
 **MS SQL Server Provider:**
 ```bash
 dotnet add package Flaggy.Provider.MsSql
+```
+
+**MongoDB Provider:**
+```bash
+dotnet add package Flaggy.Provider.MongoDB
 ```
 
 **InMemory Provider (included in core):**
@@ -177,6 +182,57 @@ app.Run();
 - `feature_flags` - Stores your feature flags
 - `users` - Stores dashboard users with BCrypt hashed passwords
 - `flaggy_migrations` - Tracks schema version
+
+### MongoDB Provider
+
+MongoDB provider includes automatic collection creation and index management.
+
+```csharp
+using Flaggy.Extensions;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var connectionString = builder.Configuration.GetConnectionString("MongoDB")
+    ?? "mongodb://localhost:27017";
+var databaseName = "flaggy_db";
+
+// Add Flaggy with MongoDB provider and Memory cache
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMongoDb(
+        connectionString: connectionString,
+        databaseName: databaseName,
+        collectionName: "feature_flags",        // optional, default is "feature_flags"
+        userCollectionName: "users",              // optional, default is "users"
+        autoMigrate: true);                       // optional, default is true
+
+    options.UseMemoryCache(cacheExpiration: TimeSpan.FromMinutes(5));
+});
+
+var app = builder.Build();
+app.Run();
+```
+
+**Automatically created collections:**
+- `feature_flags` - Stores your feature flags
+- `users` - Stores dashboard users with BCrypt hashed passwords
+- `flaggy_migrations` - Tracks schema version
+
+**Using IMongoDatabase Instance:**
+
+```csharp
+using Flaggy.Extensions;
+using MongoDB.Driver;
+
+var client = new MongoClient("mongodb://localhost:27017");
+var database = client.GetDatabase("flaggy_db");
+
+builder.Services.AddFlaggy(options =>
+{
+    options.UseMongoDb(database);
+    options.UseMemoryCache(TimeSpan.FromMinutes(5));
+});
+```
 
 ## UI Dashboard Setup
 

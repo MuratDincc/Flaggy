@@ -62,7 +62,7 @@ dotnet test
 - Ensure all tests pass
 - Maintain high test coverage
 - Use appropriate test naming conventions
-- Test with different database providers (PostgreSQL, MySQL, MS SQL)
+- Test with different database providers (PostgreSQL, MySQL, MS SQL, MongoDB)
 - Test UI functionality across different browsers
 - Verify migration scripts work correctly
 
@@ -108,6 +108,7 @@ When adding a new database provider:
    - Flaggy.Provider.PostgreSQL
    - Flaggy.Provider.MySQL
    - Flaggy.Provider.MsSql
+   - Flaggy.Provider.MongoDB
 5. Create GitHub release with changelog notes
 
 ## Questions?

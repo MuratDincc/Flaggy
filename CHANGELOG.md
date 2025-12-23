@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `UsePostgreSQL()` - Configure PostgreSQL provider
   - `UseMySQL()` - Configure MySQL provider
   - `UseMsSql()` - Configure MS SQL Server provider
+  - `UseMongoDb()` - Configure MongoDB provider
   - `UseMemoryCache()` - Configure memory caching
   - `UseRedisCache()` - Configure Redis caching
 - Dynamic provider loading using Reflection
@@ -74,6 +75,7 @@ builder.Services.AddFlaggy(options =>
 - PostgreSQL provider with auto-migration
 - MySQL provider with auto-migration
 - MS SQL Server provider with auto-migration
+- MongoDB provider with auto-migration
 - Memory caching support
 - Redis caching support
 - Web UI Dashboard
