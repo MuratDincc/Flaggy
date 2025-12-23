@@ -12,6 +12,7 @@ A simple, fast, and modular feature flag library for .NET that helps you manage 
 - **Beautiful Dashboard**: Web UI for managing feature flags with secure authentication
 - **User Management**: Built-in user management with BCrypt password hashing
 - **Programmatic API**: Full CRUD operations with extension methods and fluent API
+- **Aspect-Oriented Programming**: Declarative feature flags using Castle DynamicProxy
 - **Easy Integration**: Simple configuration with dependency injection
 - **Production Ready**: Built with best practices and performance in mind
 
@@ -37,6 +38,12 @@ dotnet add package Flaggy.Provider.PostgreSQL
 
 # MS SQL Server Provider
 dotnet add package Flaggy.Provider.MsSql
+```
+
+### Aspect-Oriented Programming Package
+```bash
+# Aspect-Oriented Programming Support
+dotnet add package Flaggy.AspectOriented
 ```
 
 ## 💡 Quick Start
@@ -97,6 +104,7 @@ Flaggy is perfect for:
 - [Dashboard UI](features/dashboard.md) - Web UI for managing flags and users
 - [User Management](features/user-management.md) - Built-in authentication and user management
 - [Programmatic API](features/programmatic-api.md) - Manage flags without UI
+- [Aspect-Oriented Programming](features/aspect-oriented.md) - Declarative feature flags with attributes
 - [Flag Values](features/flag-values.md) - Store and retrieve typed values
 - [Auto-Migration](features/auto-migration.md) - Automatic database schema management
 
@@ -104,6 +112,7 @@ Flaggy is perfect for:
 
 - [Basic Examples](examples/basic-examples.md) - Simple feature flag scenarios
 - [Advanced Examples](examples/advanced-examples.md) - Complex use cases
+- [Aspect-Oriented Examples](examples/aspect-oriented-examples.md) - AOP usage examples
 - [Real World Scenarios](examples/real-world-scenarios.md) - Production-ready examples
 
 ### API Reference
