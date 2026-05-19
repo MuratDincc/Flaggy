@@ -8,10 +8,12 @@ namespace Flaggy.Provider.MsSql.Migrations;
 public class MsSqlMigration001_InitialCreate : IMigration
 {
     private readonly string _tableName;
+    private readonly string _tableSchema;
 
-    public MsSqlMigration001_InitialCreate(string tableName = "feature_flags")
+    public MsSqlMigration001_InitialCreate(string tableName = "feature_flags", string tableSchema = "dbo")
     {
         _tableName = tableName;
+        _tableSchema = tableSchema;
     }
 
     public int Version => 1;
@@ -20,9 +22,9 @@ public class MsSqlMigration001_InitialCreate : IMigration
     public async Task UpAsync(IDbConnection connection, CancellationToken cancellationToken = default)
     {
         // Create feature_flags table
-        var createFlagsTableSql = $@"IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[{_tableName}]') AND type in (N'U'))
+        var createFlagsTableSql = $@"IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[{_tableSchema}].[{_tableName}]') AND type in (N'U'))
         BEGIN
-            CREATE TABLE [{_tableName}] (
+            CREATE TABLE [{_tableSchema}].[{_tableName}] (
                 [key] NVARCHAR(255) PRIMARY KEY,
                 is_enabled BIT NOT NULL DEFAULT 0,
                 [value] NVARCHAR(MAX) NULL,
