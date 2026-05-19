@@ -11,14 +11,16 @@ public class MsSqlFeatureFlagProvider : IFeatureFlagProvider
 {
     private readonly string _connectionString;
     private readonly string _tableName;
+    private readonly string _tableSchema;
     private readonly bool _autoMigrate;
     private bool _migrationCompleted;
     private readonly SemaphoreSlim _migrationLock = new(1, 1);
 
-    public MsSqlFeatureFlagProvider(string connectionString, string tableName = "feature_flags", bool autoMigrate = true)
+    public MsSqlFeatureFlagProvider(string connectionString, string tableName = "feature_flags", string tableSchema = "dbo", bool autoMigrate = true)
     {
         _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
         _tableName = tableName;
+        _tableSchema = tableSchema;
         _autoMigrate = autoMigrate;
     }
 
@@ -58,7 +60,7 @@ public class MsSqlFeatureFlagProvider : IFeatureFlagProvider
     {
         await EnsureMigrationAsync(cancellationToken);
         using var connection = CreateConnection();
-        var sql = $"SELECT [key] as Key, is_enabled as IsEnabled, [value] as Value, description as Description, created_at as CreatedAt, updated_at as UpdatedAt FROM [{_tableName}] WHERE [key] = @Key";
+        var sql = $"SELECT [key] as Key, is_enabled as IsEnabled, [value] as Value, description as Description, created_at as CreatedAt, updated_at as UpdatedAt FROM [{_tableSchema}].[{_tableName}] WHERE [key] = @Key";
         return await connection.QueryFirstOrDefaultAsync<FeatureFlag>(sql, new { Key = key });
     }
 
@@ -66,7 +68,7 @@ public class MsSqlFeatureFlagProvider : IFeatureFlagProvider
     {
         await EnsureMigrationAsync(cancellationToken);
         using var connection = CreateConnection();
-        var sql = $"SELECT [key] as Key, is_enabled as IsEnabled, [value] as Value, description as Description, created_at as CreatedAt, updated_at as UpdatedAt FROM [{_tableName}]";
+        var sql = $"SELECT [key] as Key, is_enabled as IsEnabled, [value] as Value, description as Description, created_at as CreatedAt, updated_at as UpdatedAt FROM [{_tableSchema}].[{_tableName}]";
         return await connection.QueryAsync<FeatureFlag>(sql);
     }
 
@@ -74,7 +76,7 @@ public class MsSqlFeatureFlagProvider : IFeatureFlagProvider
     {
         await EnsureMigrationAsync(cancellationToken);
         using var connection = CreateConnection();
-        var sql = $@"INSERT INTO [{_tableName}] ([key], is_enabled, [value], description, created_at, updated_at)
+        var sql = $@"INSERT INTO [{_tableSchema}].[{_tableName}] ([key], is_enabled, [value], description, created_at, updated_at)
                      VALUES (@Key, @IsEnabled, @Value, @Description, @CreatedAt, @UpdatedAt)";
 
         flag.CreatedAt = DateTime.UtcNow;
@@ -88,7 +90,7 @@ public class MsSqlFeatureFlagProvider : IFeatureFlagProvider
     {
         await EnsureMigrationAsync(cancellationToken);
         using var connection = CreateConnection();
-        var sql = $@"UPDATE [{_tableName}]
+        var sql = $@"UPDATE [{_tableSchema}].[{_tableName}]
                      SET is_enabled = @IsEnabled, [value] = @Value, description = @Description, updated_at = @UpdatedAt
                      WHERE [key] = @Key";
 
@@ -102,7 +104,7 @@ public class MsSqlFeatureFlagProvider : IFeatureFlagProvider
     {
         await EnsureMigrationAsync(cancellationToken);
         using var connection = CreateConnection();
-        var sql = $"DELETE FROM [{_tableName}] WHERE [key] = @Key";
+        var sql = $"DELETE FROM [{_tableSchema}].[{_tableName}] WHERE [key] = @Key";
         var rowsAffected = await connection.ExecuteAsync(sql, new { Key = key });
         return rowsAffected > 0;
     }

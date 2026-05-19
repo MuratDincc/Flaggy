@@ -12,14 +12,16 @@ public class MsSqlUserProvider : IUserProvider
 {
     private readonly string _connectionString;
     private readonly string _tableName;
+    private readonly string _tableSchema;
     private readonly bool _autoMigrate;
     private readonly SemaphoreSlim _migrationLock = new(1, 1);
     private bool _migrationCompleted;
 
-    public MsSqlUserProvider(string connectionString, string tableName = "users", bool autoMigrate = true)
+    public MsSqlUserProvider(string connectionString, string tableName = "users", string tableSchema = "dbo", bool autoMigrate = true)
     {
         _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
         _tableName = tableName;
+        _tableSchema = tableSchema;
         _autoMigrate = autoMigrate;
     }
 
@@ -37,8 +39,8 @@ public class MsSqlUserProvider : IUserProvider
             using var connection = new SqlConnection(_connectionString);
             await connection.OpenAsync(cancellationToken);
 
-            var migrator = new MsSqlDatabaseMigrator(connection);
-            migrator.AddMigration(new MsSqlMigration001_InitialCreate("feature_flags"));
+            var migrator = new MsSqlDatabaseMigrator(connection, tableSchema: _tableSchema);
+            migrator.AddMigration(new MsSqlMigration001_InitialCreate("feature_flags", _tableSchema));
 
             await migrator.MigrateAsync(cancellationToken);
 
@@ -55,7 +57,7 @@ public class MsSqlUserProvider : IUserProvider
         await EnsureMigrationAsync(cancellationToken);
 
         using var connection = new SqlConnection(_connectionString);
-        var sql = $"SELECT username as Username, password_hash as PasswordHash, email as Email, created_at as CreatedAt, updated_at as UpdatedAt FROM [{_tableName}] WHERE username = @Username";
+        var sql = $"SELECT username as Username, password_hash as PasswordHash, email as Email, created_at as CreatedAt, updated_at as UpdatedAt FROM [{_tableSchema}].[{_tableName}] WHERE username = @Username";
         return await connection.QuerySingleOrDefaultAsync<User>(sql, new { Username = username });
     }
 
@@ -64,7 +66,7 @@ public class MsSqlUserProvider : IUserProvider
         await EnsureMigrationAsync(cancellationToken);
 
         using var connection = new SqlConnection(_connectionString);
-        var sql = $"SELECT username as Username, password_hash as PasswordHash, email as Email, created_at as CreatedAt, updated_at as UpdatedAt FROM [{_tableName}]";
+        var sql = $"SELECT username as Username, password_hash as PasswordHash, email as Email, created_at as CreatedAt, updated_at as UpdatedAt FROM [{_tableSchema}].[{_tableName}]";
         return await connection.QueryAsync<User>(sql);
     }
 
@@ -79,7 +81,7 @@ public class MsSqlUserProvider : IUserProvider
         {
             using var connection = new SqlConnection(_connectionString);
             var sql = $@"
-                INSERT INTO [{_tableName}] (username, password_hash, email, created_at, updated_at)
+                INSERT INTO [{_tableSchema}].[{_tableName}] (username, password_hash, email, created_at, updated_at)
                 VALUES (@Username, @PasswordHash, @Email, @CreatedAt, @UpdatedAt)
             ";
 
@@ -111,7 +113,7 @@ public class MsSqlUserProvider : IUserProvider
         {
             using var connection = new SqlConnection(_connectionString);
             var sql = $@"
-                UPDATE [{_tableName}]
+                UPDATE [{_tableSchema}].[{_tableName}]
                 SET password_hash = @PasswordHash,
                     email = @Email,
                     updated_at = @UpdatedAt
@@ -141,7 +143,7 @@ public class MsSqlUserProvider : IUserProvider
         try
         {
             using var connection = new SqlConnection(_connectionString);
-            var sql = $"DELETE FROM [{_tableName}] WHERE username = @Username";
+            var sql = $"DELETE FROM [{_tableSchema}].[{_tableName}] WHERE username = @Username";
             var rowsAffected = await connection.ExecuteAsync(sql, new { Username = username });
             return rowsAffected > 0;
         }
@@ -156,7 +158,7 @@ public class MsSqlUserProvider : IUserProvider
         await EnsureMigrationAsync(cancellationToken);
 
         using var connection = new SqlConnection(_connectionString);
-        var sql = $"SELECT COUNT(1) FROM [{_tableName}] WHERE username = @Username";
+        var sql = $"SELECT COUNT(1) FROM [{_tableSchema}].[{_tableName}] WHERE username = @Username";
         var count = await connection.ExecuteScalarAsync<int>(sql, new { Username = username });
         return count > 0;
     }
